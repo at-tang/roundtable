@@ -2,9 +2,34 @@
 
 <hr/>
 <h1>Roundtable</h1>
-<p>A prototype full-stack web application. Description TBD</p>
+<p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
+<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS)
+
+<p><b>Libraries Used:</b> React Quill, NextAuth (OAuth 2.0), Spring Security
+
 
 <h2>Features</h2>
+<p>A brief roadmap of the intended features that will be implemented within the application.
 <ul>
-    <li></li>
+    <li>Cloud-based storage via AWS S3 and RDS (Aurora)
+    <li>Third-party Authentication with Google Sign-in
+    <li>Security features such as Spring Security, JWT, authentication
+    <li>Built in Rich Text Editor
+    <li>Real-time Messaging System
+    <li>Built in PDF viewer
+    <li>Sleek, detailed UI to provide a comfortable experience
+
+
 </ul>
+
+<h2>Screenshots</h2>
+<p>TBD - The project is not currently at a stage where meaningful screenshots can be made.
+
+<h2>History</h2>
+
+<p><b>November 23-25, 2026</b>
+<ul>
+<li>Completed planning for the project
+<li>Finished all the custom assets
+<li>Began work on the codebase, implementing S3 functionality
+<li>Added User class
