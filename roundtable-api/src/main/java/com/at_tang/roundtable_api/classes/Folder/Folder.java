@@ -1,6 +1,7 @@
 package com.at_tang.roundtable_api.classes.Folder;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.at_tang.roundtable_api.classes.Group.Group;
@@ -9,6 +10,7 @@ import com.at_tang.roundtable_api.classes.User.User;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -30,16 +32,20 @@ public class Folder {
     private Long id;
 
     // Basic metadata
-    private String name;
-    private String description;
+    private String name = "";
 
-    private boolean editPublic;
-    private boolean viewPublic;
+    @Column(columnDefinition = "TEXT", length=500)
+    private String description = "";
+
+    private int position = 0;
+
+    private boolean editPublic = true;
+    private boolean viewPublic = true;
 
     // Scoring analytics
-    private Double totalScore;
-    private int totalUsersScored;
-    private int views;
+    private Double totalScore = 0.0;
+    private int totalUsersScored = 0;
+    private int views = 0;
 
     // Date metadata
     private Instant dateCreated = Instant.now(); 
@@ -47,7 +53,7 @@ public class Folder {
 
     // Foreign Keys
     @OneToMany(mappedBy="folder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Resource> resources;
+    private List<Resource> resources = new ArrayList<>();
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id")

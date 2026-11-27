@@ -23,6 +23,8 @@ public class Resource {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
 
+    private int position;
+
     @Column(name="type")
     private String type;
 
@@ -36,6 +38,8 @@ public class Resource {
     @JoinColumn(name="folder_id")
     @JsonIgnore 
     private Folder folder;
+
+
 
 
 

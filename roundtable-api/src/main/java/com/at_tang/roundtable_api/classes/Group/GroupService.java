@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import com.at_tang.roundtable_api.classes.Channel.Channel;
 import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
+import com.at_tang.roundtable_api.classes.Folder.Folder;
+import com.at_tang.roundtable_api.classes.Folder.FolderRepository;
 import com.at_tang.roundtable_api.classes.Group.dto.CreateGroupDto;
 import com.at_tang.roundtable_api.classes.Group.dto.EditGroupDescriptionDto;
 import com.at_tang.roundtable_api.classes.Group.dto.GroupDetailDto;
@@ -30,16 +32,19 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMembershipRepository groupMembershipRepository;
     private final UserRepository userRepository;
+    private final FolderRepository folderRepository;
     private final S3Service s3;
 
     public GroupService(
         GroupRepository gr,
         GroupMembershipRepository gmr,
         UserRepository ur,
+        FolderRepository fr,
         S3Service s3
     ) {
         this.groupRepository = gr;
         this.groupMembershipRepository = gmr;
+        this.folderRepository = fr;
         this.userRepository = ur;
         this.s3 = s3;
     }
@@ -116,6 +121,41 @@ public class GroupService {
         return ResponseEntity.ok(u.getUploadUrl());
     }
 
+    @Transactional 
+    public ResponseEntity<Void> swapFolderPositions(Authentication auth, Long folderId1, Long folderId2) {
+        /*
+        Swaps the position of two folders in a group
+
+        Pre-condition: folder1, folder2 are folders in the same group
+         */
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Folder> folder1 = folderRepository.findById(folderId1);
+        if (!folder1.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Folder> folder2 = folderRepository.findById(folderId2);
+        if (!folder2.isPresent()) return ResponseEntity.notFound().build();
+
+        if (folder1.get().getGroup() != folder2.get().getGroup()) return ResponseEntity.badRequest().build();
+
+        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), cfd.groupId());
+        if (!userInGroup) return ResponseEntity.badRequest().build();
+
+        // Logic :==============================
+
+        int folder1Position = folder1.get().getPosition();
+
+        folder1.get().setPosition(folder2.get().getPosition());
+        folder2.get().setPosition(folder1Position);
+
+        folderRepository.save(folder1.get());
+        folderRepository.save(folder2.get());
+        
+        return ResponseEntity.ok().build();
+    }
+
+    
     @Transactional 
     public ResponseEntity<Void> updateGroupDescription(Authentication auth, EditGroupDescriptionDto egd, Long groupId) {
         Optional<User> user = userRepository.findByEmail(auth.getName());

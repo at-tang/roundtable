@@ -3,13 +3,12 @@ package com.at_tang.roundtable_api.classes.relationships.FolderRating;
 
 import java.time.Instant;
 
+import com.at_tang.roundtable_api.classes.Folder.Folder;
 import com.at_tang.roundtable_api.classes.User.User;
 
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
@@ -21,8 +20,7 @@ import lombok.Data;
 @Table (name = "folder_ratings")
 public class FolderRating {
 
-    @Id 
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @EmbeddedId
     private FolderRatingId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -33,7 +31,7 @@ public class FolderRating {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("folderId")
     @JoinColumn(name = "folder_id", nullable = false)
-    private User folder;
+    private Folder folder;
 
     private Double rating;
 

@@ -38,4 +38,13 @@
 <ul>
 <li>Implemented the basic schemas within the database
 <li>Began mapping out the specific service functions
+<li>Implemented most Group-related functions
+
+<p><b>November 27, 2026</b>
+<ul>
+<li><b>Time Spent: </b> 4 hours (free day)
+<li>Added the backend functionality for rating folders
+<li>Implemented most of the Folder and Resource API functions
+
+
 
