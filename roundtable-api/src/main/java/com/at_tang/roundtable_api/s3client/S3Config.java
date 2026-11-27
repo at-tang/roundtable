@@ -1,4 +1,4 @@
-package at_tang.stringlight_api.s3client;
+package com.at_tang.roundtable_api.s3client;
 
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;

@@ -1,5 +1,6 @@
 package com.at_tang.roundtable_api.classes.Folder;
 
-public class FolderRepository {
-    
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FolderRepository extends JpaRepository<Folder, Long> {
 }

@@ -27,7 +27,7 @@ public class Message {
 
     // Rich text
     @Column(columnDefinition = "TEXT")
-    private String message;
+    private String message = "<p><br></p>";
 
     private Instant dateCreated;
 

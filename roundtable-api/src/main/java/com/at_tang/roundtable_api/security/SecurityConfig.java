@@ -1,4 +1,4 @@
-package at_tang.stringlight_api.security;
+package com.at_tang.roundtable_api.security;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

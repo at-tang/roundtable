@@ -1,5 +1,6 @@
 package com.at_tang.roundtable_api.classes.relationships.FolderRating;
 
-public class FolderRatingRepository {
-    
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FolderRatingRepository extends JpaRepository<FolderRating, FolderRatingId> {
 }

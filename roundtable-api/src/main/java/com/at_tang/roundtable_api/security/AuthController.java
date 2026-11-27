@@ -45,7 +45,7 @@ public class AuthController {
             newUser.setUsername("user_" + dto.getEmail());
 
             User userInDB =  userRepository.save(newUser);
-            userInDB.setUsername("user_" + userInDB.getUserId());
+            userInDB.setUsername("user_" + userInDB.getId());
             return userRepository.save(userInDB);
 
         });

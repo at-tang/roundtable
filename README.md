@@ -33,3 +33,9 @@
 <li>Finished all the custom assets
 <li>Began work on the codebase, implementing S3 functionality
 <li>Added User class
+
+<p><b>November 26, 2026</b>
+<ul>
+<li>Implemented the basic schemas within the database
+<li>Began mapping out the specific service functions
+

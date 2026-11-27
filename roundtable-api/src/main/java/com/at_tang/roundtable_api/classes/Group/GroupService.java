@@ -1,0 +1,196 @@
+package com.at_tang.roundtable_api.classes.Group;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+
+import com.at_tang.roundtable_api.classes.Channel.Channel;
+import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
+import com.at_tang.roundtable_api.classes.Group.dto.CreateGroupDto;
+import com.at_tang.roundtable_api.classes.Group.dto.EditGroupDescriptionDto;
+import com.at_tang.roundtable_api.classes.Group.dto.GroupDetailDto;
+import com.at_tang.roundtable_api.classes.Group.dto.GroupThumbnailDto;
+import com.at_tang.roundtable_api.classes.User.User;
+import com.at_tang.roundtable_api.classes.User.UserRepository;
+import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembership;
+import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembershipRepository;
+import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupUserId;
+import com.at_tang.roundtable_api.s3client.S3Service;
+import com.at_tang.roundtable_api.s3client.UploadUrlDto;
+
+import jakarta.transaction.Transactional;
+
+@Service 
+public class GroupService {
+
+    private final GroupRepository groupRepository;
+    private final GroupMembershipRepository groupMembershipRepository;
+    private final UserRepository userRepository;
+    private final S3Service s3;
+
+    public GroupService(
+        GroupRepository gr,
+        GroupMembershipRepository gmr,
+        UserRepository ur,
+        S3Service s3
+    ) {
+        this.groupRepository = gr;
+        this.groupMembershipRepository = gmr;
+        this.userRepository = ur;
+        this.s3 = s3;
+    }
+
+
+    @Transactional 
+    public ResponseEntity<Void> addUserToGroup(Authentication auth, Long groupId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(groupId);
+        if (!group.isPresent()) return ResponseEntity.notFound().build();
+
+        boolean alreadyJoined = groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId);
+        if (!alreadyJoined) {
+            GroupMembership gm = new GroupMembership();
+            gm.setGroup(group.get());
+            gm.setUser(user.get());
+            groupMembershipRepository.save(gm);
+            
+            group.get().setMemberCount(group.get().getMemberCount() + 1);
+            groupRepository.save(group.get());
+
+            return ResponseEntity.ok().build();
+        }
+        
+        return ResponseEntity.badRequest().build();
+    }
+
+
+    @Transactional 
+    public ResponseEntity<Void> removeUserFromGroupSelf(Authentication auth, Long groupId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build(); 
+
+        groupMembershipRepository.deleteById(new GroupUserId(user.get().getId(), groupId));
+        return ResponseEntity.ok().build();
+    }
+
+    @Transactional 
+    public ResponseEntity<Void> createGroup(Authentication auth, CreateGroupDto cgd) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build(); 
+
+        Group group = new Group();
+
+        String cleanName = cgd.getName().trim();
+        group.setName(cleanName);
+        group.setDescription(cgd.getDescription());
+        Group groupInDB = groupRepository.save(group);
+
+        this.addUserToGroup(auth, groupInDB.getId());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @Transactional 
+    public ResponseEntity<String> updateGroupProfilePicture(Authentication auth, Long groupId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(groupId);
+        if (!group.isPresent()) return ResponseEntity.notFound().build();  
+        
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId)) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        UploadUrlDto u = s3.createUploadUrl("", "image/webp");
+
+        group.get().setProfilePicture(u.getFileName());
+        groupRepository.save(group.get());
+
+        return ResponseEntity.ok(u.getUploadUrl());
+    }
+
+    @Transactional 
+    public ResponseEntity<Void> updateGroupDescription(Authentication auth, EditGroupDescriptionDto egd, Long groupId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(groupId);
+        if (!group.isPresent()) return ResponseEntity.notFound().build();  
+        
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId)) {
+            return ResponseEntity.notFound().build();
+        }
+        
+        group.get().setDescription(egd.getDescription());
+        groupRepository.save(group.get());
+        return ResponseEntity.ok().build();
+    }
+
+    public ResponseEntity<List<GroupThumbnailDto>> getUserGroups(Authentication auth) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();   
+
+        List<Group> groups = groupRepository.getAllGroupsByUser(user.get().getId());
+        List<GroupThumbnailDto> result = new ArrayList<>();
+
+        for (Group g : groups) {
+            result.add(convertGroupToThumbnail(g, true));
+        }
+        
+        return ResponseEntity.ok(result);
+    }
+
+
+    public ResponseEntity<GroupDetailDto> getGroupDetails(Authentication auth, Long groupId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (!user.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(groupId);
+        if (!group.isPresent()) return ResponseEntity.notFound().build();
+
+        if (groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(this.convertGroupToDetail(group.get()));
+    }
+
+    // Helpers
+
+    public GroupThumbnailDto convertGroupToThumbnail(Group g, boolean userJoined) {
+        GroupThumbnailDto t = new GroupThumbnailDto();
+
+        t.setId(g.getId());
+        t.setName(g.getName());
+        t.setDescription(g.getDescription());
+        t.setMemberCount(g.getMemberCount());
+        t.setProfilePicture(g.getProfilePicture());
+        t.setUserJoined(userJoined);
+
+        return t;
+    }
+
+    public GroupDetailDto convertGroupToDetail(Group g) {
+        ArrayList<ChannelThumbnailDto> channels = new ArrayList<>();
+        for (Channel c : g.getChannels()) {
+            ChannelThumbnailDto th = new ChannelThumbnailDto(c.getId(), c.getName(), c.getDescription());
+            channels.add(th);
+        }
+
+        GroupDetailDto t = new GroupDetailDto(
+            g.getId(), g.getName(), g.getDescription(), 
+            g.getProfilePicture(), g.getMemberCount(), 
+            channels, g.getDateCreated(), 
+            g.getDateLastUpdated());
+        return t;
+    }
+
+    
+}

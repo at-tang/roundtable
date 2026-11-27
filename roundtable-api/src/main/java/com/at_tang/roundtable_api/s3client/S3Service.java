@@ -27,13 +27,16 @@ public class S3Service {
     }
 
 
-    public String createUploadUrl(String fileName, String contentType) {
+    public UploadUrlDto createUploadUrl(String fileName, String contentType) {
         /*
         Generates a URL for the frontend to upload a file onto S3
 
-        Pre-condition: File name MUST be unique. 
+        Returns
+        uploadUrl - send to frontend to upload file
+        fileName - place inside database for future reference
+
          */
-        String uniqueFileName = fileName;
+        String uniqueFileName = UUID.randomUUID().toString();
 
         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                 .bucket(bucketName)
@@ -46,9 +49,9 @@ public class S3Service {
                 .putObjectRequest(putObjectRequest)
                 .build();
 
-        String url = s3Presigner.presignPutObject(presignRequest).url().toString();
+        String uploadUrl = s3Presigner.presignPutObject(presignRequest).url().toString();
 
-        return url;
+        return new UploadUrlDto(uploadUrl, uniqueFileName);
 
  
     }

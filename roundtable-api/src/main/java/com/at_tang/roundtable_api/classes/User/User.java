@@ -29,7 +29,7 @@ public class User {
     private String username;
 
     @Column(name="profile_picture")
-    private String profilePicture;
+    private String profilePicture = "/profile_picture_placeholder.png";
 
 
 
