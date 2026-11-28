@@ -1,5 +1,6 @@
 package com.at_tang.roundtable_api.classes.Channel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.at_tang.roundtable_api.classes.Group.Group;
@@ -40,7 +41,7 @@ public class Channel {
 
 
     @OneToMany(mappedBy="channel", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Message> messages;
+    private List<Message> messages = new ArrayList<>();
 
     
 
