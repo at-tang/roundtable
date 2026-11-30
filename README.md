@@ -46,5 +46,10 @@
 <li>Added the backend functionality for rating folders
 <li>Implemented most of the Folder and Resource API functions
 
+<p><b>November 28-29, 2026</b>
+<ul>
+<li>Completed most Message / Channel API functions
+<li>Implemented a basic API call function and added frontend equivalents to all folder 
+
 
 

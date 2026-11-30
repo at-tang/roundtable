@@ -12,6 +12,7 @@ public record GroupDetailDto (
      String name,
      String description,
      String profilePicture,
+     String banner,
      int memberCount,
 
      List<ChannelThumbnailDto> channels,

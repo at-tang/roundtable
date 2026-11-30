@@ -25,7 +25,6 @@ import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatin
 import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatingId;
 import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatingRepository;
 import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembershipRepository;
-import com.at_tang.roundtable_api.s3client.PresignUploadRequest;
 import com.at_tang.roundtable_api.s3client.S3Service;
 import com.at_tang.roundtable_api.s3client.UploadUrlDto;
 
@@ -158,18 +157,18 @@ public class FolderService {
         for (Folder f : folders) {
             elements.add(convertFolderToDetailDto(f));
         }
-        elements.removeLast();
-
-
+        
         SearchQueryResultDto<FolderDetailDto> sqr = new SearchQueryResultDto<FolderDetailDto>();
-        sqr.setElements(elements);
-
+        
         // I purposely request more than one element than the limit
         // to test how many elements are left after this query
         // If I get <= limit, then there are no more elements left
         if (elements.size() <= sq.limit()) sqr.setNextPage(false);
         else sqr.setNextPage(true);
 
+        elements.removeLast();
+
+        sqr.setElements(elements);
 
         return ResponseEntity.ok(sqr);
     }
@@ -220,9 +219,6 @@ public class FolderService {
         boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), folder.get().getGroup().getId());
         if (!userInGroup) return ResponseEntity.badRequest().build();
         
-        if (cnr.getContentType() != "image/webp" && cnr.getContentType() != "application/pdf") {
-            return ResponseEntity.badRequest().build();
-        }
 
         if (cnr.getFileSize() > 25) return ResponseEntity.badRequest().build();
 
@@ -310,7 +306,7 @@ public class FolderService {
         Optional<Resource> resource = resourceRepository.findById(resourceId);
         if (!resource.isPresent()) return ResponseEntity.notFound().build();
 
-        if (groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), resource.get().getFolder().getGroup().getId())) {
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), resource.get().getFolder().getGroup().getId())) {
             return ResponseEntity.badRequest().build();
         } 
         return ResponseEntity.ok(this.convertResourceToDetailDto(resource.get()));

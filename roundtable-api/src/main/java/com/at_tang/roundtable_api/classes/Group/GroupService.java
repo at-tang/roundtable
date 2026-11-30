@@ -77,10 +77,18 @@ public class GroupService {
 
     @Transactional 
     public ResponseEntity<Void> removeUserFromGroupSelf(Authentication auth, Long groupId) {
+        /*
+        A method that allows a user to voluntarily leave a group
+         */
         Optional<User> user = userRepository.findByEmail(auth.getName());
         if (!user.isPresent()) return ResponseEntity.notFound().build(); 
 
+        Optional<Group> group = groupRepository.findById(groupId);
+        if (!group.isPresent()) return ResponseEntity.notFound().build(); 
+
         groupMembershipRepository.deleteById(new GroupUserId(user.get().getId(), groupId));
+        group.get().setMemberCount(group.get().getMemberCount() - 1);
+
         return ResponseEntity.ok().build();
     }
 
@@ -139,7 +147,7 @@ public class GroupService {
 
         if (folder1.get().getGroup() != folder2.get().getGroup()) return ResponseEntity.badRequest().build();
 
-        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), cfd.groupId());
+        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), folder1.get().getGroup().getId());
         if (!userInGroup) return ResponseEntity.badRequest().build();
 
         // Logic :==============================
@@ -202,7 +210,7 @@ public class GroupService {
         return ResponseEntity.ok(this.convertGroupToDetail(group.get()));
     }
 
-    // Helpers
+    // Helpers :========================================
 
     public GroupThumbnailDto convertGroupToThumbnail(Group g, boolean userJoined) {
         GroupThumbnailDto t = new GroupThumbnailDto();
@@ -212,6 +220,7 @@ public class GroupService {
         t.setDescription(g.getDescription());
         t.setMemberCount(g.getMemberCount());
         t.setProfilePicture(g.getProfilePicture());
+        t.setBanner(g.getBanner());
         t.setUserJoined(userJoined);
 
         return t;
@@ -226,7 +235,7 @@ public class GroupService {
 
         GroupDetailDto t = new GroupDetailDto(
             g.getId(), g.getName(), g.getDescription(), 
-            g.getProfilePicture(), g.getMemberCount(), 
+            g.getProfilePicture(), g.getBanner(), g.getMemberCount(), 
             channels, g.getDateCreated(), 
             g.getDateLastUpdated());
         return t;

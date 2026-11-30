@@ -13,6 +13,7 @@ public class GroupThumbnailDto {
     private String name;
     private String description;
     private String profilePicture;
+    private String banner;
     private int memberCount;
     private boolean userJoined;
 

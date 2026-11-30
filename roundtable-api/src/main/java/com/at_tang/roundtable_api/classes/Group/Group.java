@@ -34,6 +34,9 @@ public class Group {
     @Column(columnDefinition = "TEXT")
     private String profilePicture = "/profile_picture_placeholder.png";
 
+    @Column(columnDefinition = "TEXT")
+    private String banner = "/placeholder_background.png";
+
 
     private Instant dateCreated = Instant.now(); 
     private Instant dateLastUpdated = Instant.now();

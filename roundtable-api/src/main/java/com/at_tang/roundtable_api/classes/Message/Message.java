@@ -29,7 +29,7 @@ public class Message {
     @Column(columnDefinition = "TEXT")
     private String message = "<p><br></p>";
 
-    private Instant dateCreated;
+    private Instant dateCreated = Instant.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id")

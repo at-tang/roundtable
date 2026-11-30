@@ -1,14 +1,14 @@
 package com.at_tang.roundtable_api.s3client;
 
 import java.time.Duration;
-import java.util.Map;
+
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.stereotype.Service;
 
-import jakarta.transaction.Transactional;
+
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
