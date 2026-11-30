@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -26,17 +27,20 @@ public class ChannelService {
     private final ChannelRepository channelRepository;
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public ChannelService(
         GroupRepository gr,
         ChannelRepository cr,
         MessageRepository mr,
-        UserRepository ur
+        UserRepository ur,
+        SimpMessagingTemplate smt
     ) {
         this.groupRepository = gr;
         this.channelRepository = cr;
         this.messageRepository = mr;
         this.userRepository = ur;
+        this.messagingTemplate = smt;
     }
 
     public MessageDto convertMessageToDto(Message m) {
@@ -106,6 +110,8 @@ public class ChannelService {
         message.setMessage(m.getContent());
         message.setUser(user.get());
         MessageDto result = convertMessageToDto(messageRepository.save(message));
+
+        messagingTemplate.convertAndSend("/topic/channel/" + result.getChannelId(), result);
         return ResponseEntity.ok(result);
     }
 

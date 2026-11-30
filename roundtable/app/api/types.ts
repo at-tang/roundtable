@@ -1,0 +1,147 @@
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export interface ApiRequestOptions<TBody = unknown> {
+  method?: HttpMethod;
+  body?: TBody;
+  token?: string | null;
+  headers?: HeadersInit;
+  signal?: AbortSignal;
+}
+
+export interface SearchQueryParamsDto {
+  limit: number;
+  offset: number;
+  query: string | null;
+  time: string | null;
+  id: number | null;
+}
+
+export interface SearchQueryResultDto<T> {
+  nextPage: boolean;
+  totalEntries: number;
+  elements: T[];
+}
+
+export interface UserDto {
+  email: string;
+  name: string;
+}
+
+export interface CreateChannelDto {
+  id: number | null;
+  name: string;
+  description: string;
+  type: string;
+  groupId: number;
+}
+
+export interface ChannelThumbnailDto {
+  id: number;
+  name: string;
+  description: string;
+}
+
+export interface MessageDto {
+  username: string;
+  userId: number;
+  profilePicture: string;
+  content: string;
+  dateCreated: string;
+  channelId: number;
+}
+
+export interface CreateGroupDto {
+  name: string;
+  description: string;
+}
+
+export interface EditGroupDescriptionDto {
+  description: string;
+}
+
+export interface GroupThumbnailDto {
+  id: number;
+  name: string;
+  description: string;
+  profilePicture: string;
+  memberCount: number;
+  userJoined: boolean;
+}
+
+export interface GroupDetailDto {
+  id: number;
+  name: string;
+  description: string;
+  profilePicture: string;
+  memberCount: number;
+  channels: ChannelThumbnailDto[];
+  dateCreated: string;
+  dateLastUpdated: string;
+}
+
+export interface CreateFolderDto {
+  name: string;
+  description: string;
+  groupId: number;
+}
+
+export interface EditFolderMetadataDto {
+  folderId: number;
+  name: string;
+  description: string;
+}
+
+export interface FolderThumbnailDto {
+  id: number;
+  name: string;
+  description: string;
+  totalScore: number;
+}
+
+export interface FolderDetailDto {
+  id: number;
+  name: string;
+  description: string;
+  totalScore: number;
+  totalUsersScored: number;
+  views: number;
+  dateCreated: string;
+  dateLastUpdated: string;
+  resources: ResourceDetailDto[];
+  groupId: number;
+}
+
+export interface CreateNewResourceDto {
+  id: number | null;
+  name: string;
+  type: string;
+  folderId: number;
+  contentType: string;
+  fileSize: number;
+  rtfContent: string;
+}
+
+export interface ResourceDetailDto {
+  name: string;
+  type: string;
+  link: string;
+  id: number;
+  folderId: number;
+  position: number;
+}
+
+export interface ResourceThumbnailDto {
+  id: number;
+  title: string;
+  type: string;
+}
+
+export interface PresignUploadRequest {
+  contentType: string;
+  fileSize: number;
+}
+
+export interface UploadUrlDto {
+  uploadUrl: string;
+  fileName: string;
+}
