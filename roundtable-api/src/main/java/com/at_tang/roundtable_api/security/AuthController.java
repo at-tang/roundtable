@@ -2,15 +2,15 @@ package com.at_tang.roundtable_api.security;
 
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.at_tang.roundtable_api.classes.User.User;
-import com.at_tang.roundtable_api.classes.User.UserDto;
 import com.at_tang.roundtable_api.classes.User.UserRepository;
 
 
@@ -27,30 +27,25 @@ public class AuthController {
     }
 
     
+    @Transactional
     @PostMapping("/sync-user")
-    public ResponseEntity<User> syncUser(Authentication auth, @RequestBody UserDto dto) {
-        /*
-        Notifies the database that a user has logged in via NextAuth
-        Creates a user profile for said user if it is a new user
-         */
-        User user = userRepository.findByEmail(auth.getName()).map(existing -> {
-            // Pre-existing user signs back in
+    public ResponseEntity<User> syncUser(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()
+                || auth.getName() == null || auth.getName().isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-            return userRepository.save(existing);
+        String email = auth.getName();
+        return userRepository.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    User newUser = new User();
+                    newUser.setEmail(email);
+                    newUser.setUsername("user_" + UUID.randomUUID());
 
-        }).orElseGet(() -> {
-
-            // Create a new user
-            User newUser = new User();
-            newUser.setEmail(dto.getEmail());
-            newUser.setUsername("user_" + UUID.randomUUID()); // Temporary username
-
-            User userInDB =  userRepository.save(newUser);
-            userInDB.setUsername("user_" + userInDB.getId()); // Default username
-            return userRepository.save(userInDB);
-
-        });
-
-        return ResponseEntity.ok(user);
+                    User userInDB = userRepository.save(newUser);
+                    userInDB.setUsername("user_" + userInDB.getId());
+                    return ResponseEntity.ok(userRepository.save(userInDB));
+                });
     }
 }

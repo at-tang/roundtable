@@ -51,5 +51,10 @@
 <li>Completed most Message / Channel API functions
 <li>Implemented a basic API call function and added frontend equivalents to all folder 
 
+<p><b>November 30, 2026</b>
+<ul>
+<li>Implemented the remaining API functions into the frontend
+<li>Began work on header, basic components, and the login page
+
 
 

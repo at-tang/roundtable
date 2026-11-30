@@ -16,8 +16,9 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // Protect all routes starting with /api/protected/
+        // Sync is still authenticated by Spring Security, but must allow first-time users.
         registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/api/private/**");
+                .addPathPatterns("/api/private/**")
+                .excludePathPatterns("/api/private/auth/sync-user");
     }
 } 

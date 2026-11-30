@@ -27,7 +27,7 @@ async function refreshAccessToken(token: Record<string, unknown>) {
         idToken: refreshedTokens.id_token ?? token.idToken,
     };
 }
-export const authOptions = {
+const {handlers} = NextAuth({
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -45,18 +45,30 @@ export const authOptions = {
   ],
   callbacks: {
     
-    // Informs the backend that the user has signed in
-    async signIn({ user }) {
-      try {
-        await fetch(process.env.NEXT_PUBLIC_BACKEND_URL + "/api/public/auth/sync-user", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: user.email,
-            name: user.name,
+    // Register the verified Google identity before allowing the sign-in.
+    async signIn({ account }) {
+      if (!account?.id_token) {
+        console.error("Google sign-in did not provide an ID token");
+        return false;
+      }
 
-          }),
+      const backendUrl = process.env.BACKEND;
+      if (!backendUrl) {
+        console.error("BACKEND is not configured; cannot sync user");
+        return false;
+      }
+
+      try {
+        const response = await fetch(`${backendUrl}/api/private/auth/sync-user`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${account.id_token}` },
         });
+
+        if (!response.ok) {
+          console.error(`Backend user sync failed (${response.status})`);
+          return false;
+        }
+
         return true;
       } catch (error) {
         console.error("Failed to sync user with Spring Boot", error);
@@ -107,7 +119,6 @@ export const authOptions = {
       return session;
     },
   },
-}
+})
 
-const handler = NextAuth(authOptions)
-export {handler as GET, handler as POST }
+export const {GET, POST} = handlers

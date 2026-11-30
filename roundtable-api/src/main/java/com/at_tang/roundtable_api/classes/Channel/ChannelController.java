@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.at_tang.roundtable_api.classes.SearchQueryParamsDto;
@@ -44,8 +45,8 @@ public class ChannelController {
     }
 
     @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteChannel() {
-        return channelService.deleteChannel();
+    public ResponseEntity<Void> deleteChannel(Authentication auth, @RequestParam Long channelId) {
+        return channelService.deleteChannel(auth, channelId);
     }
 
     @PostMapping("/message/create")

@@ -27,6 +27,13 @@ export interface UserDto {
   name: string;
 }
 
+export interface UserProfileDto {
+  id: number;
+  email: string;
+  username: string;
+  profilePicture: string;
+}
+
 export interface CreateChannelDto {
   id: number | null;
   name: string;
@@ -64,6 +71,7 @@ export interface GroupThumbnailDto {
   name: string;
   description: string;
   profilePicture: string;
+  banner: string;
   memberCount: number;
   userJoined: boolean;
 }
@@ -73,6 +81,7 @@ export interface GroupDetailDto {
   name: string;
   description: string;
   profilePicture: string;
+  banner: string;
   memberCount: number;
   channels: ChannelThumbnailDto[];
   dateCreated: string;

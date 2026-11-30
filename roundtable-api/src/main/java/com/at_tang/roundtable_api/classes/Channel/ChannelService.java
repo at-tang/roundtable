@@ -19,6 +19,7 @@ import com.at_tang.roundtable_api.classes.Message.MessageRepository;
 import com.at_tang.roundtable_api.classes.Message.dto.MessageDto;
 import com.at_tang.roundtable_api.classes.User.User;
 import com.at_tang.roundtable_api.classes.User.UserRepository;
+import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembershipRepository;
 
 @Service 
 public class ChannelService {
@@ -28,19 +29,22 @@ public class ChannelService {
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final GroupMembershipRepository groupMembershipRepository;
 
     public ChannelService(
         GroupRepository gr,
         ChannelRepository cr,
         MessageRepository mr,
         UserRepository ur,
-        SimpMessagingTemplate smt
+        SimpMessagingTemplate smt,
+        GroupMembershipRepository gm
     ) {
         this.groupRepository = gr;
         this.channelRepository = cr;
         this.messageRepository = mr;
         this.userRepository = ur;
         this.messagingTemplate = smt;
+        this.groupMembershipRepository = gm;
     }
 
     public MessageDto convertMessageToDto(Message m) {
@@ -68,6 +72,7 @@ public class ChannelService {
         Optional<User> user = userRepository.findByEmail(auth.getName());
         Optional<Group> group = groupRepository.findById(cc.groupId());
         if (!user.isPresent() || !group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
 
         Channel c = new Channel();
         c.setDescription(cc.description());
@@ -83,6 +88,7 @@ public class ChannelService {
         Optional<User> user = userRepository.findByEmail(auth.getName());
         Optional<Group> group = groupRepository.findById(cc.groupId());
         if (!user.isPresent() || !group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
 
         Optional<Channel> c = channelRepository.findById(cc.id());
         if (!c.isPresent()) return ResponseEntity.notFound().build();
@@ -94,16 +100,30 @@ public class ChannelService {
         return ResponseEntity.ok().build();
     }
 
-    public ResponseEntity<?> deleteChannel() {
-        return null;
+    public ResponseEntity<Void> deleteChannel(Authentication auth, Long channelId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        Optional<Channel> channel = channelRepository.findById(channelId);
+        if (!user.isPresent() || !channel.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(channel.get().getGroup().getId());
+        if (!group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
+
+        channelRepository.deleteById(channelId);
+        return ResponseEntity.ok().build();
     }
 
     public ResponseEntity<MessageDto> createMessage(Authentication auth, MessageDto m) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
-        if (!user.isPresent()) return ResponseEntity.notFound().build();
 
         Optional<Channel> channel = channelRepository.findById(m.getChannelId());
         if (!channel.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(channel.get().getGroup().getId());
+        if (!user.isPresent() || !group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
+
+
 
         Message message = new Message();
         message.setChannel(channel.get());
@@ -111,11 +131,16 @@ public class ChannelService {
         message.setUser(user.get());
         MessageDto result = convertMessageToDto(messageRepository.save(message));
 
-        messagingTemplate.convertAndSend("/topic/channel/" + result.getChannelId(), result);
+        messagingTemplate.convertAndSend("/private/topic/channel/" + result.getChannelId(), result);
         return ResponseEntity.ok(result);
     }
 
     public ResponseEntity<SearchQueryResultDto<MessageDto>> getMessagesPaginated(Authentication auth, SearchQueryParamsDto sq) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        Optional<Group> group = groupRepository.findById(sq.id());
+        if (!user.isPresent() || !group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
+        
         List<Message> messages = messageRepository.getMessagesPaginated(sq.limit() + 1, sq.offset(), sq.time(), sq.id());
 
         List<MessageDto> elements = new ArrayList<>();
