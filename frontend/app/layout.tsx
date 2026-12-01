@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${dmSerifDisplay.variable} ${questrial.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-questrial">
+      <body className="min-h-full flex flex-col font-questrial text-text-light">
         <SessionWrapper>
           {children}
         </SessionWrapper>

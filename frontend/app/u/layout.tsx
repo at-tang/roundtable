@@ -3,6 +3,7 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 import Header from "../Components/Header/header";
+import LeftColumn from "../Components/LeftColumn/LeftColumn";
 
 export default function ULayout({children}: LayoutProps<"/">) {
 
@@ -16,18 +17,17 @@ export default function ULayout({children}: LayoutProps<"/">) {
     }, [status, session?.id_token])
 
     return (
-        <>
-            <body className="font-questrial">
-                <Header/>
-                <main className="flex w-dvw h-max">
-                    
-                    <div className="flex-1">
+        <div className="font-questrial flex h-dvh w-full flex-col overflow-hidden text-text-light">
+            <Header/>
+            <main className="flex min-h-0 w-full flex-1">
+                <LeftColumn/>
+
+                <div className="min-h-0 min-w-0 flex-1 bg-[url('/placeholder_background.png')] p-6 md:p-12">
+                    <div className="h-full w-full overflow-auto rounded-lg bg-white p-6 shadow-lg/30">
                         {children}
                     </div>
-                     
-                </main>
-                
-            </body>
-        </>
+                </div>
+            </main>
+        </div>
     )
 }
