@@ -28,3 +28,26 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+  
+
+
+.editor-classes {
+  h2 {
+    font-size: 24px;
+  }
+
+  ul {
+    list-style-type:disc;
+    padding-left: 2.25rem;
+    margin-block: 0rem;
+  }
+
+  li > p {
+    margin-block: 0rem;
+  }
+
+  hr {
+    margin-bottom: 3px;
+  }
+}
+

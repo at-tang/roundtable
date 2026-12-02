@@ -6,7 +6,7 @@ import type {
   GroupThumbnailDto,
 } from "./types";
 
-const GROUP_API_BASE = `${process.env.BACKEND ?? ""}/api/private/group`;
+const GROUP_API_BASE = `${process.env.NEXT_PUBLIC_BACKEND ?? ""}/api/private/group`;
 
 function appendSearchParams(
   baseUrl: string,
@@ -47,7 +47,7 @@ export function createGroup(
   token: string | null,
   signal?: AbortSignal,
 ) {
-  return apiRequest<void, CreateGroupDto>(
+  return apiRequest<number, CreateGroupDto>(
     `${GROUP_API_BASE}/create`,
     { method: "POST", body, token, signal },
   );

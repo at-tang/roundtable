@@ -6,7 +6,7 @@ import type {
   SearchQueryResultDto,
 } from "./types";
 
-const CHANNEL_API_BASE = `${process.env.BACKEND ?? ""}/api/private/channel`;
+const CHANNEL_API_BASE = `${process.env.NEXT_PUBLIC_BACKEND ?? ""}/api/private/channel`;
 
 function appendSearchParams(
   baseUrl: string,

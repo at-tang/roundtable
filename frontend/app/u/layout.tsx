@@ -22,8 +22,8 @@ export default function ULayout({children}: LayoutProps<"/">) {
             <main className="flex min-h-0 w-full flex-1">
                 <LeftColumn/>
 
-                <div className="min-h-0 min-w-0 flex-1 bg-[url('/placeholder_background.png')] p-6 md:p-12">
-                    <div className="h-full w-full overflow-auto rounded-lg bg-white p-6 shadow-lg/30">
+                <div className="min-h-0 min-w-0 flex-1 bg-[url('/placeholder_background.svg')] p-6 lg:p-12 bg-cover">
+                    <div className="h-full w-full overflow-auto rounded-lg bg-white p-6 shadow-lg/30 scrollbar-thumb-accent-light">
                         {children}
                     </div>
                 </div>

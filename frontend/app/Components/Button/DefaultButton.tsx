@@ -1,5 +1,8 @@
 "use client"
 
+export const BUTTON_BASE_CLASS =
+    "inline-flex min-h-9 items-center justify-center rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-dark disabled:cursor-not-allowed disabled:opacity-50";
+
 export default function DefaultButton({
     text,
     clickFunction,
@@ -8,11 +11,11 @@ export default function DefaultButton({
     clickFunction: () => void;
 }) {
     return (
-        <button onClick={clickFunction} className="
-        bg-accent-medium hover:bg-accent-dark 
-        transition-all hover:cursor-pointer text-white
-        rounded-lg font-bold py-1.5 px-3
-        ">
+        <button
+            type="button"
+            onClick={clickFunction}
+            className={`${BUTTON_BASE_CLASS} bg-accent-medium px-3 py-1.5 text-white hover:bg-accent-dark`}
+        >
             {text}
         </button>
     )

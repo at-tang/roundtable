@@ -9,7 +9,7 @@ import type {
   SearchQueryResultDto,
 } from "./types";
 
-const FOLDER_API_BASE = `${process.env.BACKEND ?? ""}/api/private/folder`;
+const FOLDER_API_BASE = `${process.env.NEXT_PUBLIC_BACKEND ?? ""}/api/private/folder`;
 
 function appendSearchParams(
   baseUrl: string,

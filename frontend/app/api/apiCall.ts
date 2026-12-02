@@ -38,10 +38,10 @@ export async function apiRequest<TResponse = unknown, TBody = unknown>(
 
   try {
     const response = await fetch(url, {
-      method,
-      headers,
+      method: method,
+      headers: headers,
       body: serializedBody,
-      signal,
+      signal: signal,
     });
 
     const text = await response.text();

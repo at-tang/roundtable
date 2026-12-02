@@ -1,14 +1,41 @@
 "use client"
 
+import { getUserGroups } from "@/app/api/group";
+import { GroupThumbnailDto } from "@/app/api/types";
+import GroupThumbnail from "@/app/Components/Group/GroupThumbnail";
+import Heading from "@/app/Components/Text/Heading";
 import { useSession } from "next-auth/react"
+import { useEffect, useState } from "react";
 
 export default function HomePage() {
 
     const {data: session, status} = useSession();
+
+    const [groups, setGroups] = useState<GroupThumbnailDto[]>([]);
+
+    useEffect(() => {
+        if (status == "loading") return
+        retrieveUserGroups();
+        
+    }, [status])
+
+    useEffect(() => {console.log(groups)}, [groups])
+
+    const retrieveUserGroups = async () => {
+        const response: GroupThumbnailDto[] = await getUserGroups(session?.id_token);
+        setGroups(response);
+    }
+
     return (
-        <>
-            <h1 className="text-3xl mb-3 lg:text-5xl">Welcome, {session?.user?.name}</h1>
-            <div className="h-[0.5] bg-text-light"/>
-        </>
+        <div className="flex flex-col">
+            <Heading text={`Welcome, ${session?.user?.name}`}/>
+            <div className="flex-1 grid grid-cols-[repeat(auto-fit,256px)] mt-3 gap-3 place-items-center place-content-center">
+                {
+                    groups.map((group) => {
+                        return <GroupThumbnail key={group.id} group={group}/>
+                    })
+                }
+            </div>
+        </div>
     )
 }
