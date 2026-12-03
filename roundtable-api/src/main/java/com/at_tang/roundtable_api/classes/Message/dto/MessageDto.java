@@ -15,5 +15,6 @@ public class MessageDto {
     private String content;
     private String dateCreated;
     private Long channelId;
+    private boolean pinned;
     
 }

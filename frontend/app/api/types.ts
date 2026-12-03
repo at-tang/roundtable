@@ -56,6 +56,13 @@ export interface MessageDto {
   content: string;
   dateCreated: string;
   channelId: number;
+  pinned: boolean;
+}
+
+export interface CreateMessageDto {
+  content: string;
+  channelId: number;
+  pinned: boolean;
 }
 
 export interface CreateGroupDto {

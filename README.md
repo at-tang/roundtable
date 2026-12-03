@@ -27,10 +27,10 @@
 <h2>Secondary Features
 <p>Features that will likely be added after the core functionality is complete
 <ul>
-<li>The ability to save specific resources
-<li>Calendar system to plan events and get togethers
-<li>Automatic emails to specific channels
-<li>Notification system
+<li>The ability to save specific resources (2)
+<li>Calendar system to plan events and get togethers (1)
+<li>Automatic emails to specific channels (3)
+<li>Notification system (4)
 </ul>
 
 

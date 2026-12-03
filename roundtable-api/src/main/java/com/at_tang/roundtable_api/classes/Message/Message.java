@@ -40,4 +40,6 @@ public class Message {
     @JoinColumn(name="channel_id")
     @JsonIgnore 
     private Channel channel;
+
+    private boolean pinned;
 }

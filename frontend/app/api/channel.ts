@@ -1,6 +1,7 @@
 import { apiRequest } from "./apiCall";
 import type {
   CreateChannelDto,
+  CreateMessageDto,
   MessageDto,
   SearchQueryParamsDto,
   SearchQueryResultDto,
@@ -58,6 +59,17 @@ export function deleteChannel(
   );
 }
 
+export function createMessage(
+  body: CreateMessageDto,
+  token: string | null,
+  signal?: AbortSignal,
+) {
+  return apiRequest<MessageDto, CreateMessageDto>(
+    `${CHANNEL_API_BASE}/message/create`,
+    { method: "POST", body, token, signal },
+  );
+}
+
 export function getMessagesPaginated(
   query: SearchQueryParamsDto,
   token: string | null,
@@ -74,5 +86,21 @@ export function getMessagesPaginated(
   return apiRequest<SearchQueryResultDto<MessageDto>>(
     url,
     { method: "POST", token, signal },
+  );
+}
+
+export function getLatestPinnedMessageByChannel(
+  channelId: number,
+  token: string | null,
+  signal?: AbortSignal,
+) {
+  const url = appendSearchParams(
+    `${CHANNEL_API_BASE}/message/get/pinned/one`,
+    { channelId },
+  );
+
+  return apiRequest<MessageDto[]>(
+    url,
+    { method: "GET", token, signal },
   );
 }
