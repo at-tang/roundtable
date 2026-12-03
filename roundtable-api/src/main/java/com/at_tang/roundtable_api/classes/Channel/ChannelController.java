@@ -39,6 +39,14 @@ public class ChannelController {
         return channelService.createChannel(auth, createChannelDto);
     }
 
+    @GetMapping("/get/detail")
+    public ResponseEntity<CreateChannelDto> getChannelDetails(
+        Authentication auth,
+        @RequestParam Long channelId
+    ) {
+        return channelService.getChannelDetails(auth, channelId);
+    }
+
     @PutMapping("/edit/metadata")
     public ResponseEntity<Void> editChannelMetadata(
         Authentication auth,

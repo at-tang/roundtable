@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.at_tang.roundtable_api.classes.SearchQueryParamsDto;
 import com.at_tang.roundtable_api.classes.SearchQueryResultDto;
+import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Channel.dto.CreateChannelDto;
 import com.at_tang.roundtable_api.classes.Group.Group;
 import com.at_tang.roundtable_api.classes.Group.GroupRepository;
@@ -86,6 +87,8 @@ public class ChannelService {
         return md;
     }
 
+    // Channel Functions :========================================================
+
 
     public ResponseEntity<Long> createChannel(Authentication auth, CreateChannelDto cc) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -111,6 +114,22 @@ public class ChannelService {
         return ResponseEntity.ok(channel.getId());
     }
 
+    public ResponseEntity<CreateChannelDto> getChannelDetails(Authentication auth, Long channelId) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        Optional<Channel> channel = channelRepository.findById(channelId);
+        if (!user.isPresent() || !channel.isPresent()) return ResponseEntity.notFound().build();
+
+        Optional<Group> group = groupRepository.findById(channel.get().getGroup().getId());
+        if (!group.isPresent()) return ResponseEntity.notFound().build();
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), group.get().getId())) return ResponseEntity.status(401).build();
+
+        Channel c = channel.get();
+
+        CreateChannelDto cc = new CreateChannelDto(c.getId(), c.getName(), c.getDescription(), "", c.getGroup().getId(), null);
+        return ResponseEntity.ok(cc);
+
+    }
+
 
     public ResponseEntity<Void> editChannelMetadata(Authentication auth, CreateChannelDto cc) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -120,6 +139,7 @@ public class ChannelService {
 
         Optional<Channel> c = channelRepository.findById(cc.id());
         if (!c.isPresent()) return ResponseEntity.notFound().build();
+
         c.get().setDescription(cc.description());
         c.get().setName(cc.name());
         c.get().setFolder(null);
@@ -150,6 +170,8 @@ public class ChannelService {
         return ResponseEntity.ok().build();
     }
 
+    // Message Functions :========================================================
+
 
     public ResponseEntity<MessageDto> createMessage(Authentication auth, MessageDto m) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -172,7 +194,7 @@ public class ChannelService {
         return ResponseEntity.ok(result);
     }
 
-    // Message Functions :========================================================
+    
 
     public ResponseEntity<SearchQueryResultDto<MessageDto>> getMessagesPaginated(Authentication auth, SearchQueryParamsDto sq) {
         /*

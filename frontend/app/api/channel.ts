@@ -1,5 +1,6 @@
 import { apiRequest } from "./apiCall";
 import type {
+  ChannelDetailDto,
   CreateChannelDto,
   CreateMessageDto,
   MessageDto,
@@ -33,6 +34,19 @@ export function createChannel(
   return apiRequest<number, CreateChannelDto>(
     `${CHANNEL_API_BASE}/create`,
     { method: "POST", body, token, signal },
+  );
+}
+
+export function getChannelDetails(
+  channelId: number,
+  token: string | null,
+  signal?: AbortSignal,
+) {
+  const url = appendSearchParams(`${CHANNEL_API_BASE}/get/detail`, { channelId });
+
+  return apiRequest<ChannelDetailDto>(
+    url,
+    { method: "GET", token, signal },
   );
 }
 

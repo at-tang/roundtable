@@ -49,6 +49,13 @@ export interface ChannelThumbnailDto {
   description: string;
 }
 
+export interface ChannelDetailDto {
+  id: number;
+  name: string;
+  description: string;
+  groupId: number;
+}
+
 export interface MessageDto {
   username: string;
   userId: number;
