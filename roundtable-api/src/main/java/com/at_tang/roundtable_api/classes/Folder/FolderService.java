@@ -79,6 +79,7 @@ public class FolderService {
         ResourceDetailDto resource = new ResourceDetailDto();
         resource.setId(r.getId());
         resource.setFolderId(r.getFolder().getId());
+        resource.setGroupId(r.getFolder().getGroup().getId());
         resource.setLink(r.getLink());
         resource.setName(r.getName());
         resource.setPosition(r.getPosition());
@@ -152,7 +153,7 @@ public class FolderService {
         Optional<Group> group = groupRepository.findById(groupId);
         if (!group.isPresent()) return ResponseEntity.notFound().build();
 
-        List<Folder> folders = folderRepository.findFoldersByGroup(sq.id(), sq.limit() + 1, sq.offset());
+        List<Folder> folders = folderRepository.findFoldersByGroup(groupId, sq.limit() + 1, sq.offset());
         List<FolderDetailDto> elements = new ArrayList<>();
         for (Folder f : folders) {
             elements.add(convertFolderToDetailDto(f));
@@ -166,7 +167,9 @@ public class FolderService {
         if (elements.size() <= sq.limit()) sqr.setNextPage(false);
         else sqr.setNextPage(true);
 
-        elements.removeLast();
+        if (elements.size() > sq.limit()) {
+            elements.removeLast();
+        }
 
         sqr.setElements(elements);
 

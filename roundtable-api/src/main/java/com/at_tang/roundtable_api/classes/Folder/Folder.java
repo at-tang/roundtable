@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.at_tang.roundtable_api.classes.Channel.Channel;
 import com.at_tang.roundtable_api.classes.Group.Group;
 import com.at_tang.roundtable_api.classes.Resource.Resource;
 import com.at_tang.roundtable_api.classes.User.User;
@@ -54,6 +55,9 @@ public class Folder {
     // Foreign Keys
     @OneToMany(mappedBy="folder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Resource> resources = new ArrayList<>();
+
+    @OneToMany(mappedBy="folder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Channel> channels = new ArrayList<>();
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id")

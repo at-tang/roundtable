@@ -6,15 +6,18 @@ export const BUTTON_BASE_CLASS =
 export default function DefaultButton({
     text,
     clickFunction,
+    disabled = false
 }: {
     text: string;
     clickFunction: () => void;
+    disabled?: boolean;
 }) {
     return (
         <button
             type="button"
             onClick={clickFunction}
-            className={`${BUTTON_BASE_CLASS} bg-accent-medium px-3 py-1.5 text-white hover:bg-accent-dark`}
+            disabled={disabled}
+            className={`${BUTTON_BASE_CLASS} bg-accent-medium px-3 py-1.5 text-white hover:bg-accent-dark hover:cursor-pointer`}
         >
             {text}
         </button>

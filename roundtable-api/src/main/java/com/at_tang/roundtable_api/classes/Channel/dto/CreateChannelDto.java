@@ -5,7 +5,8 @@ public record CreateChannelDto(
     String name,
     String description,
     String type,
-    Long groupId
+    Long groupId,
+    Long folderId
 ) {
     
 }

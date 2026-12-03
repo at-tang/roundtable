@@ -1,8 +1,10 @@
 import { GroupThumbnailDto } from "@/app/api/types";
 import Image from "next/image";
 import DefaultButton from "../Button/DefaultButton";
+import { useRouter } from "next/navigation";
 
 export default function GroupThumbnail({group}: {group: GroupThumbnailDto}) {
+    const router = useRouter();
     return (
         <main className="rounded-lg border border-outline text-text-dark w-64 h-64 relative">
             <div className="w-full h-24 bg-cover rounded-t-lg" style={{ backgroundImage: `url("${group.banner}")` }}>
@@ -17,7 +19,7 @@ export default function GroupThumbnail({group}: {group: GroupThumbnailDto}) {
                 <hr className="mb-4"/>
 
                 <div className="flex justify-center flex-1 items-center">
-                    <DefaultButton text="Enter" clickFunction={() => {}}/>
+                    <DefaultButton text="Enter" clickFunction={() => {router.push(`/u/group/${group.id}/home`)}}/>
 
                 </div>
 

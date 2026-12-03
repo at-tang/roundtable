@@ -52,7 +52,7 @@ const {handlers} = NextAuth({
         return false;
       }
 
-      const backendUrl = process.env.BACKEND;
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND;
       if (!backendUrl) {
         console.error("BACKEND is not configured; cannot sync user");
         return false;

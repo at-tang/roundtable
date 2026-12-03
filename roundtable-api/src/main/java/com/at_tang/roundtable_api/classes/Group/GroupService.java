@@ -1,5 +1,6 @@
 package com.at_tang.roundtable_api.classes.Group;
 
+import com.at_tang.roundtable_api.classes.Folder.FolderService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,7 @@ import com.at_tang.roundtable_api.classes.Channel.Channel;
 import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Folder.Folder;
 import com.at_tang.roundtable_api.classes.Folder.FolderRepository;
+import com.at_tang.roundtable_api.classes.Folder.dto.FolderDetailDto;
 import com.at_tang.roundtable_api.classes.Group.dto.CreateGroupDto;
 import com.at_tang.roundtable_api.classes.Group.dto.EditGroupDescriptionDto;
 import com.at_tang.roundtable_api.classes.Group.dto.GroupDetailDto;
@@ -29,6 +31,7 @@ import jakarta.transaction.Transactional;
 @Service 
 public class GroupService {
 
+    private final FolderService folderService;
     private final GroupRepository groupRepository;
     private final GroupMembershipRepository groupMembershipRepository;
     private final UserRepository userRepository;
@@ -40,13 +43,15 @@ public class GroupService {
         GroupMembershipRepository gmr,
         UserRepository ur,
         FolderRepository fr,
-        S3Service s3
+        S3Service s3, 
+        FolderService folderService
     ) {
         this.groupRepository = gr;
         this.groupMembershipRepository = gmr;
         this.folderRepository = fr;
         this.userRepository = ur;
         this.s3 = s3;
+        this.folderService = folderService;
     }
 
 
@@ -93,9 +98,9 @@ public class GroupService {
     }
 
     @Transactional 
-    public ResponseEntity<Void> createGroup(Authentication auth, CreateGroupDto cgd) {
+    public ResponseEntity<Long> createGroup(Authentication auth, CreateGroupDto cgd) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
-        if (!user.isPresent()) return ResponseEntity.notFound().build(); 
+        if (!user.isPresent()) return ResponseEntity.badRequest().build(); 
 
         Group group = new Group();
 
@@ -106,7 +111,7 @@ public class GroupService {
 
         this.addUserToGroup(auth, groupInDB.getId());
 
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(groupInDB.getId());
     }
 
     @Transactional 
@@ -198,12 +203,13 @@ public class GroupService {
 
     public ResponseEntity<GroupDetailDto> getGroupDetails(Authentication auth, Long groupId) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
-        if (!user.isPresent()) return ResponseEntity.notFound().build();
+        if (!user.isPresent()) return ResponseEntity.badRequest().build();
 
         Optional<Group> group = groupRepository.findById(groupId);
         if (!group.isPresent()) return ResponseEntity.notFound().build();
 
-        if (groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId)) {
+        if (!groupMembershipRepository.existsByUserIdAndGroupId(user.get().getId(), groupId)) {
+            System.out.println("Could not find group membership");
             return ResponseEntity.notFound().build();
         }
 
@@ -219,8 +225,12 @@ public class GroupService {
         t.setName(g.getName());
         t.setDescription(g.getDescription());
         t.setMemberCount(g.getMemberCount());
-        t.setProfilePicture(g.getProfilePicture());
-        t.setBanner(g.getBanner());
+        if (g.getProfilePicture().charAt(0) == '/') t.setProfilePicture(g.getProfilePicture());
+        else t.setProfilePicture(s3.createDownloadUrl(g.getProfilePicture()));
+        
+        if (g.getBanner().charAt(0) == '/') t.setBanner(g.getBanner());
+        else t.setBanner(s3.createDownloadUrl(g.getBanner()));
+        
         t.setUserJoined(userJoined);
 
         return t;
@@ -228,15 +238,33 @@ public class GroupService {
 
     public GroupDetailDto convertGroupToDetail(Group g) {
         ArrayList<ChannelThumbnailDto> channels = new ArrayList<>();
-        for (Channel c : g.getChannels()) {
-            ChannelThumbnailDto th = new ChannelThumbnailDto(c.getId(), c.getName(), c.getDescription());
-            channels.add(th);
+        if (g.getChannels() != null) {
+            for (Channel c : g.getChannels()) {
+                ChannelThumbnailDto th = new ChannelThumbnailDto(c.getId(), c.getName(), c.getDescription());
+                channels.add(th);
+            }
+        }
+
+        List<Folder> folders = folderRepository.findAllFoldersByGroup(g.getId());
+        ArrayList<FolderDetailDto> allFolders = new ArrayList<>();
+        for (Folder f : folders) {
+            allFolders.add(folderService.convertFolderToDetailDto(f));
+        }
+
+        String profilePicture = g.getProfilePicture();
+        if (profilePicture != null && !profilePicture.startsWith("/")) {
+            profilePicture = s3.createDownloadUrl(profilePicture);
+        }
+
+        String banner = g.getBanner();
+        if (banner != null && !banner.startsWith("/")) {
+            banner = s3.createDownloadUrl(banner);
         }
 
         GroupDetailDto t = new GroupDetailDto(
-            g.getId(), g.getName(), g.getDescription(), 
-            g.getProfilePicture(), g.getBanner(), g.getMemberCount(), 
-            channels, g.getDateCreated(), 
+            g.getId(), g.getName(), g.getDescription(),
+            profilePicture, banner, g.getMemberCount(),
+            channels, allFolders, g.getDateCreated(), 
             g.getDateLastUpdated());
         return t;
     }

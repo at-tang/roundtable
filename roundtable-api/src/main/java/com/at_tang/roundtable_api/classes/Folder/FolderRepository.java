@@ -12,4 +12,7 @@ public interface FolderRepository extends JpaRepository<Folder, Long> {
 
     @Query (value="SELECT * FROM folders f WHERE f.group_id = :group_id ORDER BY f.position ASC LIMIT :limit OFFSET :offset", nativeQuery = true)
     public List<Folder> findFoldersByGroup(@Param("group_id") Long groupId, @Param("limit") int limit, @Param("offset") int offset);
+
+    @Query (value="SELECT * FROM folders f WHERE f.group_id = :group_id ORDER BY f.position ASC", nativeQuery = true)
+    public List<Folder> findAllFoldersByGroup(@Param("group_id") Long groupId);
 }

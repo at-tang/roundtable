@@ -14,6 +14,7 @@ public class ResourceDetailDto {
     private String link;
     private Long id;
     private Long folderId;
+    private Long groupId;
     private int position;
     
 }

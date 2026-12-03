@@ -14,6 +14,8 @@ import com.at_tang.roundtable_api.classes.SearchQueryResultDto;
 import com.at_tang.roundtable_api.classes.Channel.dto.CreateChannelDto;
 import com.at_tang.roundtable_api.classes.Group.Group;
 import com.at_tang.roundtable_api.classes.Group.GroupRepository;
+import com.at_tang.roundtable_api.classes.Folder.Folder;
+import com.at_tang.roundtable_api.classes.Folder.FolderRepository;
 import com.at_tang.roundtable_api.classes.Message.Message;
 import com.at_tang.roundtable_api.classes.Message.MessageRepository;
 import com.at_tang.roundtable_api.classes.Message.dto.MessageDto;
@@ -30,6 +32,7 @@ public class ChannelService {
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final GroupMembershipRepository groupMembershipRepository;
+    private final FolderRepository folderRepository;
 
     public ChannelService(
         GroupRepository gr,
@@ -37,7 +40,8 @@ public class ChannelService {
         MessageRepository mr,
         UserRepository ur,
         SimpMessagingTemplate smt,
-        GroupMembershipRepository gm
+        GroupMembershipRepository gm,
+        FolderRepository fr
     ) {
         this.groupRepository = gr;
         this.channelRepository = cr;
@@ -45,6 +49,7 @@ public class ChannelService {
         this.userRepository = ur;
         this.messagingTemplate = smt;
         this.groupMembershipRepository = gm;
+        this.folderRepository = fr;
     }
 
     public MessageDto convertMessageToDto(Message m) {
@@ -78,6 +83,14 @@ public class ChannelService {
         c.setDescription(cc.description());
         c.setGroup(group.get());
         c.setName(cc.name());
+        if (cc.folderId() != null) {
+            Optional<Folder> folder = folderRepository.findById(cc.folderId());
+            if (folder.isEmpty() || folder.get().getGroup() == null
+                || !folder.get().getGroup().getId().equals(group.get().getId())) {
+                return ResponseEntity.badRequest().build();
+            }
+            c.setFolder(folder.get());
+        }
 
         Channel channel = channelRepository.save(c);
 
@@ -94,6 +107,15 @@ public class ChannelService {
         if (!c.isPresent()) return ResponseEntity.notFound().build();
         c.get().setDescription(cc.description());
         c.get().setName(cc.name());
+        c.get().setFolder(null);
+        if (cc.folderId() != null) {
+            Optional<Folder> folder = folderRepository.findById(cc.folderId());
+            if (folder.isEmpty() || folder.get().getGroup() == null
+                || !folder.get().getGroup().getId().equals(group.get().getId())) {
+                return ResponseEntity.badRequest().build();
+            }
+            c.get().setFolder(folder.get());
+        }
 
         channelRepository.save(c.get());
 

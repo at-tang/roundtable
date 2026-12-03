@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
+import com.at_tang.roundtable_api.classes.Folder.dto.FolderDetailDto;
 
 
 
@@ -16,6 +17,7 @@ public record GroupDetailDto (
      int memberCount,
 
      List<ChannelThumbnailDto> channels,
+     List<FolderDetailDto> folders,
      Instant dateCreated,
      Instant dateLastUpdated
     

@@ -3,27 +3,36 @@
 <hr/>
 <h1>Roundtable</h1>
 <p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
-<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS)
+<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS), Docker
 
-<p><b>Libraries Used:</b> React Quill, NextAuth (OAuth 2.0), Spring Security
+<p><b>Libraries Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets
 
 
 <h2>Features</h2>
 <p>A brief roadmap of the intended features that will be implemented within the application.
 <ul>
-    <li>Cloud-based storage via AWS S3 and RDS (Aurora)
-    <li>Third-party Authentication with Google Sign-in
-    <li>Security features such as Spring Security, JWT, authentication
-    <li>Built in Rich Text Editor
+    <li>Cloud-based storage via AWS S3 and RDS (PostgreSQL)
+    <li>Third-party Authentication with Google Sign-in (Complete Nov 30)
+    <li>Security features such as Spring Security, JWT, authentication (Complete Nov 30)
+    <li>Built in Rich Text Editor (Completed December 2)
     <li>Real-time Messaging System
     <li>Built in PDF viewer
     <li>Sleek, detailed UI to provide a comfortable experience
-
-
 </ul>
+
 
 <h2>Screenshots</h2>
 <p>TBD - The project is not currently at a stage where meaningful screenshots can be made.
+
+<h2>Secondary Features
+<p>Features that will likely be added after the core functionality is complete
+<ul>
+<li>The ability to save specific resources
+<li>Calendar system to plan events and get togethers
+<li>Automatic emails to specific channels
+<li>Notification system
+</ul>
+
 
 <h2>History</h2>
 
@@ -55,6 +64,16 @@
 <ul>
 <li>Implemented the remaining API functions into the frontend
 <li>Began work on header, basic components, and the login page
+
+<p><b>December 1, 2026</b>
+<ul>
+<li>Implemented a built-in Rich Text editor
+<li>Completed the homepage
+
+<p><b>December 2, 2026</b>
+<ul>
+<li>Implemented the homepage for each specific group
+<li>Popup to create a new channel
 
 
 

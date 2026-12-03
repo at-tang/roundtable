@@ -3,6 +3,7 @@ package com.at_tang.roundtable_api.classes.Channel;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.at_tang.roundtable_api.classes.Folder.Folder;
 import com.at_tang.roundtable_api.classes.Group.Group;
 import com.at_tang.roundtable_api.classes.Message.Message;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -39,10 +40,11 @@ public class Channel {
     @JsonIgnore 
     private Group group;    
 
-
     @OneToMany(mappedBy="channel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Message> messages = new ArrayList<>();
 
-    
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="folder_id")
+    @JsonIgnore 
+    private Folder folder;
 }

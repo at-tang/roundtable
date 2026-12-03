@@ -13,14 +13,16 @@ import { useEffect, useState } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import DOMPurify from 'dompurify';
+import { useRouter } from "next/navigation";
 
 export default function CreateGroupPage() {
 
     const {data: session, status} = useSession();
+    const router = useRouter();
 
     const submitNewGroup = async () => {
         const response = await createGroup({...userInput, description: DOMPurify.sanitize(userInput.description)}, session?.id_token);
-        console.log(response)
+        router.push(`/u/group/${response}/home`);
         
     }
     useEffect(() => {

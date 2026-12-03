@@ -41,7 +41,7 @@ public class GroupController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<Void> createGroup(Authentication auth, @RequestBody CreateGroupDto cgd) {
+    public ResponseEntity<Long> createGroup(Authentication auth, @RequestBody CreateGroupDto cgd) {
         return groupService.createGroup(auth, cgd);
     }
 

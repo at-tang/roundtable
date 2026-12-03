@@ -40,6 +40,7 @@ export interface CreateChannelDto {
   description: string;
   type: string;
   groupId: number;
+  folderId: number | null;
 }
 
 export interface ChannelThumbnailDto {
@@ -84,6 +85,7 @@ export interface GroupDetailDto {
   banner: string;
   memberCount: number;
   channels: ChannelThumbnailDto[];
+  folders: FolderDetailDto[];
   dateCreated: string;
   dateLastUpdated: string;
 }
@@ -136,6 +138,7 @@ export interface ResourceDetailDto {
   link: string;
   id: number;
   folderId: number;
+  groupId: number;
   position: number;
 }
 
