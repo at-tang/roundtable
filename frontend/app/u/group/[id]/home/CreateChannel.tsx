@@ -1,7 +1,7 @@
 "use client"
 
 import { createChannel } from '@/app/api/channel';
-import { CreateChannelDto } from '@/app/api/types';
+import type { CreateChannelDto } from '@/app/api/types';
 import DefaultButton from '@/app/Components/Button/DefaultButton';
 import SingleLineInput from '@/app/Components/Search/SingleLineInput';
 import Heading from '@/app/Components/Text/Heading';
@@ -27,8 +27,7 @@ function CreateChannel({groupId}: {groupId: number}) {
         id: null,
         name: "",
         description: "",
-        groupId: groupId,
-        folderId: null,
+        groupId,
         type: "default"
 
     });

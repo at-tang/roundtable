@@ -18,6 +18,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
 
@@ -43,8 +44,8 @@ public class Channel {
     @OneToMany(mappedBy="channel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Message> messages = new ArrayList<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="folder_id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="folder_id", unique = true)
     @JsonIgnore 
     private Folder folder;
 }

@@ -40,6 +40,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/public/**").permitAll() // Public endpoints if any
+                .requestMatchers("/ws", "/ws/**").permitAll()
                 .anyRequest().authenticated()               
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->

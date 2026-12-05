@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
-    @Query(value="SELECT * FROM messages m WHERE date_created < :time AND channel_id = :channel_id AND pinned != true ORDER BY date_created DESC LIMIT :limit OFFSET :offset", nativeQuery = true)
+    @Query(value="SELECT msg.* FROM (SELECT * FROM messages m WHERE m.date_created < :time AND m.channel_id = :channel_id ORDER BY m.date_created DESC, m.id DESC LIMIT :limit OFFSET :offset) AS msg ORDER BY msg.date_created ASC, msg.id ASC", nativeQuery = true)
     public List<Message> getMessagesPaginated(@Param("limit") int limit, @Param("offset") int offset, @Param("time") Instant time, @Param("channel_id") Long channelId);
 
     @Query(value="SELECT * FROM messages m WHERE date_created < :time AND channel_id = :channel_id AND pinned = true ORDER BY date_created ASC",nativeQuery = true)

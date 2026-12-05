@@ -2,6 +2,7 @@ package com.at_tang.roundtable_api.classes.Folder.dto;
 
 import java.util.List;
 
+import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Resource.dto.ResourceDetailDto;
 
 import lombok.AllArgsConstructor;
@@ -21,6 +22,7 @@ public class FolderDetailDto {
     private int views;
     private String dateCreated;
     private String dateLastUpdated;
+    private List<ChannelThumbnailDto> channels;
     private List<ResourceDetailDto> resources;
     private Long groupId; 
 

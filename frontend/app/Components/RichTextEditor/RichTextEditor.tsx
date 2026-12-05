@@ -29,6 +29,7 @@ export interface RichTextEditorProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  hideConfig?: boolean;
 }
 
 interface EditorMenuProps {
@@ -200,6 +201,7 @@ export function RichTextEditor({
   value,
   onChange,
   disabled = false,
+  hideConfig = false,
   className = "",
 }: RichTextEditorProps) {
   const editor = useEditor({

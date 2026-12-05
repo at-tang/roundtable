@@ -93,7 +93,7 @@ function GroupHomepageView() {
                     )})
                 }
                 </div>
-                <CreateChannelButton groupId={group?.id}/>
+                {group && <CreateChannelButton groupId={group.id}/>}
             </section>
 
             <Heading text="Resources"/>

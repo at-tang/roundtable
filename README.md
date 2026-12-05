@@ -5,7 +5,7 @@
 <p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
 <p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS), Docker
 
-<p><b>Libraries Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets
+<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets
 
 
 <h2>Features</h2>
@@ -15,7 +15,7 @@
     <li>Third-party Authentication with Google Sign-in (Complete Nov 30)
     <li>Security features such as Spring Security, JWT, authentication (Complete Nov 30)
     <li>Built in Rich Text Editor (Completed December 2)
-    <li>Real-time Messaging System
+    <li>Real-time Messaging System (Complete December 3)
     <li>Built in PDF viewer
     <li>Sleek, detailed UI to provide a comfortable experience
 </ul>
@@ -74,6 +74,14 @@
 <ul>
 <li>Implemented the homepage for each specific group
 <li>Popup to create a new channel
+
+<p><b>December 3, 2026</b>
+<p>I had an entire free day to work on the project, so I challenged myself to complete the fundamental features of the chat aspect of the project
+<ul>
+<li>Major corrections to the backend regarding Channels, Messages
+<li>Large backend configurations in Security, and WebSocketConfig
+<li>Configured WebSockets/STOMP for realtime message updates
+<li>Basic work on the frontend aspect of the message system
 
 
 

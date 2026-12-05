@@ -34,13 +34,13 @@ export interface UserProfileDto {
   profilePicture: string;
 }
 
+// A channel only ever belongs to a group OR a folder exclusively
 export interface CreateChannelDto {
   id: number | null;
   name: string;
   description: string;
   type: string;
   groupId: number;
-  folderId: number | null;
 }
 
 export interface ChannelThumbnailDto {
@@ -49,14 +49,16 @@ export interface ChannelThumbnailDto {
   description: string;
 }
 
-export interface ChannelDetailDto {
+export type ChannelDetailDto = {
   id: number;
   name: string;
   description: string;
-  groupId: number;
-}
+  groupId: number | null;
+  folderId: number | null;
+};
 
 export interface MessageDto {
+  id: number,
   username: string;
   userId: number;
   profilePicture: string;
@@ -132,8 +134,9 @@ export interface FolderDetailDto {
   views: number;
   dateCreated: string;
   dateLastUpdated: string;
+  channels: ChannelThumbnailDto[];
   resources: ResourceDetailDto[];
-  groupId: number;
+  groupId: number | null;
 }
 
 export interface CreateNewResourceDto {

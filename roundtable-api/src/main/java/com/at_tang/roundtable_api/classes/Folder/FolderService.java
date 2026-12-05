@@ -15,6 +15,8 @@ import com.at_tang.roundtable_api.classes.Folder.dto.EditFolderMetadataDto;
 import com.at_tang.roundtable_api.classes.Folder.dto.FolderDetailDto;
 import com.at_tang.roundtable_api.classes.Group.Group;
 import com.at_tang.roundtable_api.classes.Group.GroupRepository;
+import com.at_tang.roundtable_api.classes.Channel.Channel;
+import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Resource.Resource;
 import com.at_tang.roundtable_api.classes.Resource.ResourceRepository;
 import com.at_tang.roundtable_api.classes.Resource.dto.CreateNewResourceDto;
@@ -59,8 +61,7 @@ public class FolderService {
         this.resourceRepository = rr;
     }
 
-    // Helpers
-
+    // Helpers :==============================================================
 
     public ResponseEntity<Void> checkFolderPermissions(Authentication auth, Long folderId) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -75,6 +76,7 @@ public class FolderService {
         return ResponseEntity.ok().build();
     }
 
+
     public ResourceDetailDto convertResourceToDetailDto(Resource r) {
         ResourceDetailDto resource = new ResourceDetailDto();
         resource.setId(r.getId());
@@ -88,7 +90,6 @@ public class FolderService {
     }
 
 
-
     public FolderDetailDto convertFolderToDetailDto(Folder f) {
         FolderDetailDto fd = new FolderDetailDto();
         fd.setId(f.getId());
@@ -99,6 +100,17 @@ public class FolderService {
         fd.setViews(f.getViews());
         fd.setDateCreated(f.getDateCreated().toString());
         fd.setDateLastUpdated(f.getDateLastUpdated().toString());
+
+        List<ChannelThumbnailDto> channels = new ArrayList<>();
+        if (f.getChannel() != null) {
+            Channel channel = f.getChannel();
+            channels.add(new ChannelThumbnailDto(
+                    channel.getId(),
+                    channel.getName(),
+                    channel.getDescription()
+            ));
+        }
+        fd.setChannels(channels);
 
         List<ResourceDetailDto> resources = new ArrayList<>();
         for (Resource resource : f.getResources()) {
@@ -111,10 +123,11 @@ public class FolderService {
     }
 
 
-    // Folder
+    // Folder :=================================================================
 
     @Transactional 
     public ResponseEntity<Long> createFolder(Authentication auth, CreateFolderDto cfd) {
+
         Optional<User> user = userRepository.findByEmail(auth.getName());
         if (!user.isPresent()) return ResponseEntity.notFound().build();
 
@@ -129,9 +142,19 @@ public class FolderService {
         newFolder.setName(cfd.name());
         newFolder.setDescription(cfd.description());
         newFolder.setGroup(group.get());
+
+        // Every folder gets its own comments channel for viewers to 
+        // contribute suggestions, criticisms, and compliments
+        Channel commentsChannel = new Channel();
+        commentsChannel.setName("Comments");
+        commentsChannel.setDescription("Comments for " + newFolder.getName());
+        commentsChannel.setFolder(newFolder);
+        newFolder.setChannel(commentsChannel);
+
         Folder folder = folderRepository.save(newFolder);
         return ResponseEntity.ok(folder.getId());
     }
+
 
     @Transactional 
     public ResponseEntity<Void> editFolderMetadata(Authentication auth, EditFolderMetadataDto efm) {
@@ -145,6 +168,7 @@ public class FolderService {
         return ResponseEntity.ok().build();
 
     }
+
 
     public ResponseEntity<SearchQueryResultDto<FolderDetailDto>> getGroupFoldersPaginated(Authentication auth, SearchQueryParamsDto sq, Long groupId) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -210,7 +234,10 @@ public class FolderService {
         return ResponseEntity.ok().build();
     }
 
+
      // Resources :===========================================
+
+
     @Transactional 
     public ResponseEntity<String> createExternalResource(Authentication auth, CreateNewResourceDto cnr) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -258,6 +285,7 @@ public class FolderService {
         Resource resource = resourceRepository.save(r);
         return ResponseEntity.ok(resource.getId());        
     }
+
 
     @Transactional 
     public ResponseEntity<?> editRichTextResource(Authentication auth, CreateNewResourceDto cnr) {
@@ -347,6 +375,7 @@ public class FolderService {
         return ResponseEntity.ok().build();
     }
 
+
     @Transactional 
     public ResponseEntity<Void> editFolderRating(Authentication auth, Long folderId, Double rating) {
         if (rating > 5.0 || rating < 0.0) return ResponseEntity.badRequest().build();
@@ -370,6 +399,7 @@ public class FolderService {
         return ResponseEntity.ok().build();
     }
 
+
     @Transactional 
     public ResponseEntity<Void> removeFolderRating(Authentication auth, Long folderId) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
@@ -390,6 +420,4 @@ public class FolderService {
         return ResponseEntity.ok().build();
     }
 
-
-    
 }

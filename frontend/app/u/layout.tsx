@@ -18,7 +18,7 @@ export default function ULayout({children}: LayoutProps<"/">) {
 
     return (
         <div className="font-questrial flex h-dvh w-full flex-col overflow-hidden text-text-light">
-            <Header/>
+
             <main className="flex min-h-0 w-full flex-1">
                 <LeftColumn/>
 
