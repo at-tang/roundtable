@@ -12,6 +12,7 @@ import { useParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react";
 import CreateChannelButton from "./CreateChannel";
 import ChannelThumbnail from "@/app/Components/Channel/ChannelThumbnail";
+import CreateFolder from "./CreateFolder";
 
 export default function GroupHomepage() {
     return (
@@ -102,6 +103,7 @@ function GroupHomepageView() {
                     <FolderDetail key={folder.id} folder={folder}/>
                 ))}
             </div>
+            {group && <CreateFolder groupId={group.id}/>}
 
             
             
