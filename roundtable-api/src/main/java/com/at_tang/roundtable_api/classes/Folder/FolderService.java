@@ -252,14 +252,14 @@ public class FolderService {
 
         if (cnr.getFileSize() > 25) return ResponseEntity.badRequest().build();
 
-        UploadUrlDto uud = s3.createUploadUrl("", cnr.getContentType());
+        UploadUrlDto uud = s3.createUploadUrl("", cnr.getType());
 
         Resource r = new Resource();
         r.setPosition(resourceRepository.findMaximumPosition(folder.get().getId()) + 1);
         r.setFolder(folder.get());
         r.setName(cnr.getName());
         r.setLink(uud.getFileName());
-        r.setType(cnr.getContentType());
+        r.setType(cnr.getType());
         resourceRepository.save(r);
         return ResponseEntity.ok(uud.getUploadUrl());
     }

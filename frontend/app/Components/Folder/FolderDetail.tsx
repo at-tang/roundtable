@@ -1,3 +1,5 @@
+"use client"
+
 import { FolderDetailDto } from "@/app/api/types";
 
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
@@ -10,21 +12,30 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import RateReviewRoundedIcon from '@mui/icons-material/RateReviewRounded';
 import DefaultButton from "../Button/DefaultButton";
 import NoteAddRoundedIcon from '@mui/icons-material/NoteAddRounded';
+import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
+import { useState } from "react";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import AddNewResource from "./AddNewResource";
 
 export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
+
+    // Popup
+    const [newImage, setNewImage] = useState(false);
+    const [newRichText, setNewRichText] = useState(false);
     return (
         <div className="rounded-lg border-none border-outline text-text-light">
 
             <Accordion className="shadow-none text-text-light border-1 border-outline" elevation={0} sx={{"&::before": {display: "none"}}}>
-                <AccordionSummary expandIcon={<ExpandMoreRoundedIcon/>}>
-                    <div className=" border-outline flex gap-3 items-center rounded-lg text-text-light w-full">
+                <AccordionSummary expandIcon={<ExpandMoreRoundedIcon/>} slotProps={{expandIconWrapper: {sx: {order: -1}}}}>
+                    <div className=" border-outline flex gap-3 items-center rounded-lg text-text-light w-full pl-3">
                         <FolderRoundedIcon fontSize="medium" sx={{color: "#56BA70"}}/>
                         <h1 className="text-lg">{folder.name}</h1>
                         <div className="flex-1"/>
                         <DefaultButton text="" clickFunction={() => {}}>
                             <RateReviewRoundedIcon/>
                         </DefaultButton>
-                        <div className="mr-1.5"/>
+                        <div className=""/>
                     </div>
                 </AccordionSummary>
 
@@ -36,14 +47,24 @@ export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
                             </div>
                         )})
                     }
-                    <div className="flex justify-center">
-                        <DefaultButton text="Add New Resource" clickFunction={() => {}}>
+                    <div className="flex justify-center md:gap-6 gap-1.5 flex-col md:flex-row">
+                        <DefaultButton text="Add New Documents" clickFunction={() => {setNewImage(true)}}>
                             <NoteAddRoundedIcon/>
+                        </DefaultButton>
+                        <DefaultButton text="Create RichText Note" clickFunction={() => {setNewRichText(true)}}>
+                            <EditNoteRoundedIcon/>
                         </DefaultButton>
                     </div>
                 </AccordionDetails>
 
             </Accordion>
+
+
+            <Dialog open={newImage} onClose={() => setNewImage(false)}>
+                <DialogContent>
+                    <AddNewResource folderId={folder.id}/>
+                </DialogContent>
+            </Dialog>
 
 
 
