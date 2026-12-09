@@ -17,6 +17,7 @@ import { useState } from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import AddNewResource from "./AddNewResource";
+import Link from "next/link";
 
 export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
 
@@ -43,6 +44,11 @@ export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
                     {
                         folder.resources.map((resource) => {return (
                             <div key={resource.id}>
+                                
+                                <Link href={`/u/resource/view/${resource.id}`}>
+                                <p>{resource.id} - {resource.name}</p>
+
+                                </Link>
                                 
                             </div>
                         )})

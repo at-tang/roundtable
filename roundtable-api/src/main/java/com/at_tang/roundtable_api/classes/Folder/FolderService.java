@@ -82,7 +82,7 @@ public class FolderService {
         resource.setId(r.getId());
         resource.setFolderId(r.getFolder().getId());
         resource.setGroupId(r.getFolder().getGroup().getId());
-        resource.setLink(r.getLink());
+        resource.setLink(s3.createDownloadUrl(r.getLink()));
         resource.setName(r.getName());
         resource.setPosition(r.getPosition());
         resource.setType(r.getType());

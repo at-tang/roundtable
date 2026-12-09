@@ -30,6 +30,7 @@ export default function AddNewResource({folderId}: {folderId: number}) {
         setInput((old) => {return {
             ...old,
             type: file.type,
+            name: file.name.split(".").at(0)
             
         }})
         console.log(input)
@@ -45,9 +46,9 @@ export default function AddNewResource({folderId}: {folderId: number}) {
 
     
     return (
-        <div>
+        <div className="p-3">
             <Heading text="Add New Documents"/>
-            <SingleLineInput value={input.name} onChange={(event) => { setInput((old) => { return { ...old, name: event }; }); } } promptText={"Enter name of file here"} placeholder={""} minLength={1} maxLength={20}/>
+            <SingleLineInput value={input.name} onChange={(event) => { setInput((old) => { return { ...old, name: event }; }); } } promptText={"Enter name of file here"} placeholder={""} minLength={1} maxLength={30}/>
             <FileUpload onChange={(event) => {setFile(event)}}/>
 
             <DefaultButton text="Submit" clickFunction={() => {submitResource()}}/>

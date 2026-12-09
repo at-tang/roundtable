@@ -5,7 +5,7 @@
 <p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
 <p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS), Docker
 
-<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets
+<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets, EmbedPDF
 
 
 <h2>Features</h2>
@@ -16,7 +16,8 @@
     <li>Security features such as Spring Security, JWT, authentication (Complete Nov 30)
     <li>Built in Rich Text Editor (Completed December 2)
     <li>Real-time Messaging System (Complete December 3)
-    <li>Built in PDF viewer
+    <li>PDF Viewer
+    <li>AI integration in viewing and editing user-submitted notes
     <li>Sleek, detailed UI to provide a comfortable experience
 </ul>
 
@@ -83,8 +84,13 @@
 <li>Configured WebSockets/STOMP for realtime message updates
 <li>Basic work on the frontend aspect of the message system
 
-<p><b>December 4, 2026</b>
+<p><b>December 4-5, 2026</b>
 <ul>
 <li>Fully implemented the frontend sidebar for navigation
 
+<p><b>December 6-8, 2026</b>
+<ul>
+<li>Due to exam season, progress on the project will become slightly less frequent.
+<li>Added functionality for users to upload files to folders
+<li>Implemented a page to view PDFs and images uploaded to the site, which retrieves the data from AWS S3
 
