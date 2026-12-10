@@ -65,7 +65,7 @@ function ResourceViewMain(
                         Go back
                     </DefaultButton>
 
-                    <DefaultButton>
+                    <DefaultButton clickFunction={() => {}}>
                         <FolderRoundedIcon/>
                         Table of Contents
                     </DefaultButton>

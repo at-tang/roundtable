@@ -1,9 +1,16 @@
 package com.at_tang.roundtable_api.classes.Folder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.ai.document.Document;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
+import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -18,6 +25,8 @@ import com.at_tang.roundtable_api.classes.Group.GroupRepository;
 import com.at_tang.roundtable_api.classes.Channel.Channel;
 import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Resource.Resource;
+import com.at_tang.roundtable_api.classes.Resource.ResourceChunk;
+import com.at_tang.roundtable_api.classes.Resource.ResourceChunkRepository;
 import com.at_tang.roundtable_api.classes.Resource.ResourceRepository;
 import com.at_tang.roundtable_api.classes.Resource.dto.CreateNewResourceDto;
 import com.at_tang.roundtable_api.classes.Resource.dto.ResourceDetailDto;
@@ -27,14 +36,21 @@ import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatin
 import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatingId;
 import com.at_tang.roundtable_api.classes.relationships.FolderRating.FolderRatingRepository;
 import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembershipRepository;
+import com.at_tang.roundtable_api.s3client.PresignUploadRequest;
+import com.at_tang.roundtable_api.s3client.PresignUploadResponse;
 import com.at_tang.roundtable_api.s3client.S3Service;
 import com.at_tang.roundtable_api.s3client.UploadUrlDto;
 
 import jakarta.transaction.Transactional;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 
 @Service
 public class FolderService {
+    
+    @Value("${aws.s3.bucket-name}")
+    private String bucketName;
 
+    private final ResourceChunkRepository resourceChunkRepository;
     private final FolderRepository folderRepository;
     private final FolderRatingRepository folderRatingRepository;
     private final GroupRepository groupRepository;
@@ -42,6 +58,7 @@ public class FolderService {
     private final UserRepository userRepository;
     private final GroupMembershipRepository groupMembershipRepository;
     private final ResourceRepository resourceRepository;
+    private final EmbeddingModel embeddingModel;
 
     public FolderService(
         FolderRepository fr,
@@ -50,7 +67,9 @@ public class FolderService {
         S3Service s3,
         UserRepository ur,
         GroupMembershipRepository gmr,
-        ResourceRepository rr
+        ResourceRepository rr,
+        ResourceChunkRepository rc,
+        EmbeddingModel em
     ) {
         this.folderRepository = fr;
         this.folderRatingRepository = frr;
@@ -59,6 +78,8 @@ public class FolderService {
         this.userRepository = ur;
         this.groupMembershipRepository = gmr;
         this.resourceRepository = rr;
+        this.resourceChunkRepository = rc;
+        this.embeddingModel = em;
     }
 
     // Helpers :==============================================================
@@ -239,7 +260,7 @@ public class FolderService {
 
 
     @Transactional 
-    public ResponseEntity<String> createExternalResource(Authentication auth, CreateNewResourceDto cnr) {
+    public ResponseEntity<PresignUploadResponse> createExternalResource(Authentication auth, CreateNewResourceDto cnr) {
         Optional<User> user = userRepository.findByEmail(auth.getName());
         if (!user.isPresent()) return ResponseEntity.notFound().build();
 
@@ -261,7 +282,11 @@ public class FolderService {
         r.setLink(uud.getFileName());
         r.setType(cnr.getType());
         resourceRepository.save(r);
-        return ResponseEntity.ok(uud.getUploadUrl());
+
+        PresignUploadResponse pur = new PresignUploadResponse();
+        pur.setLink(uud.getUploadUrl());
+        pur.setKey(r.getLink());
+        return ResponseEntity.ok(pur);
     }
 
     @Transactional 
@@ -342,6 +367,99 @@ public class FolderService {
         } 
         return ResponseEntity.ok(this.convertResourceToDetailDto(resource.get()));
     }
+
+    public ResponseEntity<List<String>> findRelevantResourceChunks(
+        Authentication auth,
+        Long resourceId,
+        String query
+    ) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (user.isEmpty()) return ResponseEntity.notFound().build();
+
+        Optional<Resource> resource = resourceRepository.findById(resourceId);
+        if (resource.isEmpty()) return ResponseEntity.notFound().build();
+
+        Folder folder = resource.get().getFolder();
+        if (folder == null || folder.getGroup() == null) return ResponseEntity.notFound().build();
+
+        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(
+            user.get().getId(),
+            folder.getGroup().getId()
+        );
+        if (!userInGroup) return ResponseEntity.badRequest().build();
+
+        String queryEmbedding = Arrays.toString(embeddingModel.embed(query));
+        List<String> relevantChunks = resourceChunkRepository
+            .findNearestByResourceId(resourceId, queryEmbedding, 4)
+            .stream()
+            .map(ResourceChunk::getContent)
+            .toList();
+
+        return ResponseEntity.ok(relevantChunks);
+    }
+
+    @Transactional
+    public ResponseEntity<Void> createResourceChunksUsingKey(Authentication auth, String key) {
+        /*
+        Main function. Called back when frontend completes the upload process
+        Converts PDF to chunks for AI usage
+         */
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (user.isEmpty()) return ResponseEntity.notFound().build();
+
+        Optional<Resource> resource = resourceRepository.findByLink(key);
+        if (resource.isEmpty()) return ResponseEntity.notFound().build();
+
+        Folder folder = resource.get().getFolder();
+        if (folder == null || folder.getGroup() == null) return ResponseEntity.notFound().build();
+
+        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(
+            user.get().getId(),
+            folder.getGroup().getId()
+        );
+        if (!userInGroup) return ResponseEntity.badRequest().build();
+
+        createResourceChunksUsingKey(key);
+        return ResponseEntity.ok().build();
+    }
+
+    @Transactional
+    public List<ResourceChunk> createResourceChunksUsingKey(String key) {
+        /*
+        Helper function
+        Creates chunks for each PDF resource, mainly for AI access
+         */
+        Resource resource = resourceRepository.findByLink(key)
+                .orElseThrow(() -> new IllegalArgumentException("Resource not found for key: " + key));
+
+        if (resourceChunkRepository.existsByResourceId(resource.getId())) {
+            return List.of();
+        }
+
+        // Download PDF bytes from S3
+        byte[] pdfBytes = s3.getObjectAsBytes(GetObjectRequest.builder().bucket(bucketName).key(key).build());
+
+        PagePdfDocumentReader reader = new PagePdfDocumentReader(new ByteArrayResource(pdfBytes));
+        List<Document> pages = reader.get();
+        
+        TokenTextSplitter tts = TokenTextSplitter.builder().withChunkSize(800).build();
+        List<Document> splitDocs = tts.apply(pages);
+
+        // Build and save ResourceChunk entities
+        List<ResourceChunk> chunks = splitDocs.stream()
+                .map(doc -> {
+                    String text = doc.getText();
+                    ResourceChunk chunk = new ResourceChunk();
+                    chunk.setResource(resource);
+                    chunk.setContent(text);
+                    chunk.setEmbedding(embeddingModel.embed(text));
+                    return chunk;
+                })
+                .toList();
+
+        return resourceChunkRepository.saveAll(chunks);
+    }
+
 
 
     // Ratings :===========================================

@@ -1,5 +1,9 @@
 package com.at_tang.roundtable_api.classes.Resource;
 
+import org.hibernate.annotations.Array;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import com.at_tang.roundtable_api.classes.Folder.Folder;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 

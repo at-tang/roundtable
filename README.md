@@ -94,3 +94,8 @@
 <li>Added functionality for users to upload files to folders
 <li>Implemented a page to view PDFs and images uploaded to the site, which retrieves the data from AWS S3
 
+<p><b>December 10, 2026</b>
+<ul>
+<li>Found time to begin implementing AI features today
+<li>Integrated vector embeddings that activate when the user asks questions about an attached PDf document, mainly for speed and efficiency
+

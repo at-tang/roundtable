@@ -20,6 +20,7 @@ import com.at_tang.roundtable_api.classes.Folder.dto.EditFolderMetadataDto;
 import com.at_tang.roundtable_api.classes.Folder.dto.FolderDetailDto;
 import com.at_tang.roundtable_api.classes.Resource.dto.CreateNewResourceDto;
 import com.at_tang.roundtable_api.classes.Resource.dto.ResourceDetailDto;
+import com.at_tang.roundtable_api.s3client.PresignUploadResponse;
 
 @RestController
 @RequestMapping("/api/private/folder")
@@ -62,11 +63,19 @@ public class FolderController {
     }
 
     @PostMapping("/resource/create/external")
-    public ResponseEntity<String> createExternalResource(
+    public ResponseEntity<PresignUploadResponse> createExternalResource(
         Authentication auth,
         @RequestBody CreateNewResourceDto cnr
     ) {
         return folderService.createExternalResource(auth, cnr);
+    }
+
+    @PostMapping("/resource/chunks")
+    public ResponseEntity<Void> createResourceChunksUsingKey(
+        Authentication auth,
+        @RequestParam String key
+    ) {
+        return folderService.createResourceChunksUsingKey(auth, key);
     }
 
     @PostMapping("/resource/create/richtext")

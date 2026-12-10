@@ -170,6 +170,11 @@ export interface PresignUploadRequest {
   fileSize: number;
 }
 
+export interface PresignUploadResponse {
+  key: string;
+  link: string;
+}
+
 export interface UploadUrlDto {
   uploadUrl: string;
   fileName: string;

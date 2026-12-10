@@ -4,7 +4,7 @@ import { CreateNewResourceDto } from "@/app/api/types";
 import DefaultButton from "../Button/DefaultButton";
 import SingleLineInput from "../Search/SingleLineInput";
 import Heading from "../Text/Heading";
-import { createExternalResource } from "@/app/api/folder";
+import { createExternalResource, createResourceChunksUsingKey } from "@/app/api/folder";
 import { useSession } from "next-auth/react";
 import { uploadFileToS3 } from "@/app/api/s3";
 
@@ -39,7 +39,10 @@ export default function AddNewResource({folderId}: {folderId: number}) {
     const submitResource = async () => {
         const response = await createExternalResource(input, session?.id_token);
         if (response && file) {
-            const s3Response = await uploadFileToS3(file, response);
+            await uploadFileToS3(file, response.link, response.key);
+            if (file.type === "application/pdf") {
+                await createResourceChunksUsingKey(response.key, session?.id_token);
+            }
         }
 
     }

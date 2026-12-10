@@ -1,4 +1,4 @@
-export async function uploadFileToS3(file: File, uploadUrl: string) {
+export async function uploadFileToS3(file: File, uploadUrl: string, key: string) {
     /*
     Uploads a file to the S3 instance
 
@@ -16,6 +16,10 @@ export async function uploadFileToS3(file: File, uploadUrl: string) {
 
     if (!uploadResponse.ok) {
         throw new Error('Failed to upload file directly to S3.');
+    }
+
+    if (file.type === "application/pdf") {
+        
     }
     
 }

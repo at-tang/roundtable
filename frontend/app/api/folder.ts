@@ -7,6 +7,7 @@ import type {
   ResourceDetailDto,
   SearchQueryParamsDto,
   SearchQueryResultDto,
+  PresignUploadResponse,
 } from "./types";
 
 const FOLDER_API_BASE = `${process.env.NEXT_PUBLIC_BACKEND ?? ""}/api/private/folder`;
@@ -99,9 +100,21 @@ export function createExternalResource(
   token: string | null,
   signal?: AbortSignal,
 ) {
-  return apiRequest<string, CreateNewResourceDto>(
+  return apiRequest<PresignUploadResponse, CreateNewResourceDto>(
     `${FOLDER_API_BASE}/resource/create/external`,
     { method: "POST", body, token, signal },
+  );
+}
+
+export function createResourceChunksUsingKey(
+  key: string,
+  token: string | null,
+  signal?: AbortSignal,
+) {
+  const url = appendSearchParams(`${FOLDER_API_BASE}/resource/chunks`, { key });
+  return apiRequest<void>(
+    url,
+    { method: "POST", token, signal },
   );
 }
 

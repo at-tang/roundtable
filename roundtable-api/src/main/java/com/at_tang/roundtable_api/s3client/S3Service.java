@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
 
-
+import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -18,12 +18,14 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 @Service 
 public class S3Service {
     private final S3Presigner s3Presigner;
+    private final S3Client s3client;
 
     @Value("${aws.s3.bucket-name}")
     private String bucketName;
 
-    public S3Service(S3Presigner s3Presigner) {
+    public S3Service(S3Presigner s3Presigner, S3Client s3client) {
         this.s3Presigner = s3Presigner;
+        this.s3client = s3client;
     }
 
 
@@ -72,6 +74,12 @@ public class S3Service {
 
         return s3Presigner.presignGetObject(presignRequest).url().toString();
     }
+
+    public byte[] getObjectAsBytes(GetObjectRequest gor) {
+        return s3client.getObjectAsBytes(gor).asByteArray();
+    }
+
+
 
 
     

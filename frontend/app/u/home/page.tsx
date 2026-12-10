@@ -19,7 +19,7 @@ export default function HomePage() {
         
     }, [status])
 
-    useEffect(() => {console.log(groups)}, [groups])
+    useEffect(() => {console.log(session)}, [session, status])
 
     const retrieveUserGroups = async () => {
         const response: GroupThumbnailDto[] = await getUserGroups(session?.id_token);
