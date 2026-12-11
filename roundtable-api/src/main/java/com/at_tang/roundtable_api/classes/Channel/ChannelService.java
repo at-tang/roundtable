@@ -23,6 +23,7 @@ import com.at_tang.roundtable_api.classes.Message.dto.MessageDto;
 import com.at_tang.roundtable_api.classes.User.User;
 import com.at_tang.roundtable_api.classes.User.UserRepository;
 import com.at_tang.roundtable_api.classes.relationships.GroupMembership.GroupMembershipRepository;
+import com.at_tang.roundtable_api.s3client.S3Service;
 
 @Service 
 public class ChannelService {
@@ -39,6 +40,7 @@ public class ChannelService {
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final GroupMembershipRepository groupMembershipRepository;
+    private final S3Service s3;
 
     public ChannelService(
         GroupRepository gr,
@@ -46,7 +48,8 @@ public class ChannelService {
         MessageRepository mr,
         UserRepository ur,
         SimpMessagingTemplate smt,
-        GroupMembershipRepository gm
+        GroupMembershipRepository gm,
+        S3Service s3
     ) {
         this.groupRepository = gr;
         this.channelRepository = cr;
@@ -54,6 +57,7 @@ public class ChannelService {
         this.userRepository = ur;
         this.messagingTemplate = smt;
         this.groupMembershipRepository = gm;
+        this.s3 = s3;
     }
 
     public MessageDto convertMessageToDto(Message m) {
@@ -72,7 +76,13 @@ public class ChannelService {
         if (user != null) {
             md.setUsername(user.getUsername());
             md.setUserId(user.getId());
-            md.setProfilePicture(user.getProfilePicture());
+            if (user.getProfilePicture().charAt(0) == '/') {
+                md.setProfilePicture(user.getProfilePicture());
+            }
+            else {
+                md.setProfilePicture(s3.createDownloadUrl(user.getProfilePicture()));
+            }
+            
         }
 
         md.setContent(m.getMessage());

@@ -99,9 +99,9 @@ export default function LeftColumn() {
 
                     <LeftColumnButton
                     text="Settings"
-                    link="/u/group/create"
+                    link="/u/settings/user"
                     expand={expand}
-                    clickFunction={() => {router.push("/u/group/create")}}
+                    clickFunction={() => {router.push("/u/settings/user")}}
                     >
                         <SettingsRoundedIcon fontSize="inherit"/>
                         

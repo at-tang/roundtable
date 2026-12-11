@@ -15,6 +15,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+  remotePatterns: [
+    {
+      protocol: "https",
+      hostname: "roundtable-bucket.s3.us-east-2.amazonaws.com",
+      pathname: "/**",
+    },
+  ],
+  }
 };
 
 export default nextConfig;
