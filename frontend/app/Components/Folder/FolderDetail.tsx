@@ -19,6 +19,8 @@ import DialogContent from "@mui/material/DialogContent";
 import AddNewResource from "./AddNewResource";
 import Link from "next/link";
 
+import FilePresentOutlinedIcon from '@mui/icons-material/FilePresentOutlined';
+
 export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
 
     // Popup
@@ -41,18 +43,31 @@ export default function FolderDetail({folder}: {folder: FolderDetailDto}) {
                 </AccordionSummary>
 
                 <AccordionDetails>
+                    <div className="px-6 flex flex-col pb-6">
                     {
-                        folder.resources.map((resource) => {return (
-                            <div key={resource.id}>
-                                
-                                <Link href={`/u/resource/view/${resource.id}`}>
-                                <p>{resource.id} - {resource.name}</p>
+                        folder.resources.map((resource, i) => {return (
+                            <div key={resource.id} className="text-text-dark">
 
-                                </Link>
+                                <div className="flex gap-6 py-3">
+                                    <FilePresentOutlinedIcon className="text-accent-medium"/>
+
+                                    
+                                    <Link href={`/u/resource/view/${resource.id}`}>
+                                    <p className="transition-all hover:underline">{resource.name}</p>
+
+                                    </Link>
+                                </div>
+
+                                {i != folder.resources.length - 1 && <hr/>}
+
+        
                                 
                             </div>
                         )})
                     }
+                    </div>
+
+
                     <div className="flex justify-center md:gap-6 gap-1.5 flex-col md:flex-row">
                         <DefaultButton text="Add New Documents" clickFunction={() => {setNewImage(true)}}>
                             <NoteAddRoundedIcon/>
