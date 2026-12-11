@@ -368,11 +368,14 @@ public class FolderService {
         return ResponseEntity.ok(this.convertResourceToDetailDto(resource.get()));
     }
 
+    // Resource Chunk :================================================================
+
     public ResponseEntity<List<String>> findRelevantResourceChunks(
         Authentication auth,
         Long resourceId,
         String query
     ) {
+        // Obligatory Checks
         Optional<User> user = userRepository.findByEmail(auth.getName());
         if (user.isEmpty()) return ResponseEntity.notFound().build();
 
@@ -388,9 +391,11 @@ public class FolderService {
         );
         if (!userInGroup) return ResponseEntity.badRequest().build();
 
+        // Actual Code
+
         String queryEmbedding = Arrays.toString(embeddingModel.embed(query));
         List<String> relevantChunks = resourceChunkRepository
-            .findNearestByResourceId(resourceId, queryEmbedding, 4)
+            .findNearestByResourceId(resourceId, queryEmbedding, 4) // Find chunks
             .stream()
             .map(ResourceChunk::getContent)
             .toList();
@@ -398,10 +403,46 @@ public class FolderService {
         return ResponseEntity.ok(relevantChunks);
     }
 
+    public ResponseEntity<List<String>> findRelevantResourceChunksByFolder(
+        Authentication auth,
+        Long folderId,
+        String query
+    ) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (user.isEmpty()) return ResponseEntity.notFound().build();
+
+        Optional<Folder> folder = folderRepository.findById(folderId);
+        if (!folder.isPresent()) return ResponseEntity.notFound().build(); 
+        
+        boolean userInGroup = groupMembershipRepository.existsByUserIdAndGroupId(
+            user.get().getId(),
+            folder.get().getGroup().getId()
+        );
+        if (!userInGroup) return ResponseEntity.badRequest().build(); 
+
+        if (folder.get().getResources().size() == 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        String queryEmbedding = Arrays.toString(embeddingModel.embed(query));
+        List<String> relevantChunks = resourceChunkRepository
+            .findNearestInResourceFolder(folderId, queryEmbedding, 12) // Find chunks
+            .stream()
+            .map(ResourceChunk::getContent)
+            .toList();
+
+        return ResponseEntity.ok(relevantChunks);
+
+    }
+
+
+
+   
+
     @Transactional
     public ResponseEntity<Void> createResourceChunksUsingKey(Authentication auth, String key) {
         /*
-        Main function. Called back when frontend completes the upload process
+        Main function. Called back when frontend completes the upload process in S3
         Converts PDF to chunks for AI usage
          */
         Optional<User> user = userRepository.findByEmail(auth.getName());
