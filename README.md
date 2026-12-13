@@ -1,30 +1,37 @@
 <img src='common_assets/roundtable_banner_2.png'/>
 
 
-<h1>Roundtable - AI-Powered Collaborative Learning Platform</h1>
+
 </hr>
-<p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
-<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS)
+<br/>
+<p>Roundtable is an <b>AI-powered social learning platform</b> designed for university to students to connect and colaborate with one another, forming groups based on shared courses and learning goals. In groups, users can connect with one another in group chats, share lecture notes, and organize group events using the 
 
-<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets, EmbedPDF, Spring AI, Ollama
-
-
-<h2>Features</h2>
-<p>A brief roadmap of the intended features that will be implemented within the application.
-<ul>
-    <li>Cloud-based storage via AWS S3 and RDS (PostgreSQL)
-    <li>Third-party Authentication with Google Sign-in (Complete Nov 30)
-    <li>Security features such as Spring Security, JWT, authentication (Complete Nov 30)
-    <li>Built in Rich Text Editor (Completed December 2)
-    <li>Real-time Messaging System (Complete December 3)
-    <li>Built-in PDF Viewer with AI integration to answer queries, create quizzes based on material (Completed December 12)
-    <li>Sleek, detailed UI to provide a comfortable experience
-</ul>
 
 
 <h2>Screenshots</h2>
-
 <img src='common_assets/roundtable_sample_screenshot_1.jpg'/>
+
+<h2>Features</h2>
+
+<p><b>Tech Stack</b></p>
+<ul>
+    <li>Frontend: JavaScript, TypeScript, React, Next.js
+    <li>Backend: Java, Spring Boot (Spring Security)
+    <li>Database: SQL, PostgreSQL
+    <li>Cloud Services: AWS (EC2, S3, RDS)
+
+</ul>
+<br/>
+<p><b>Key Features:</b></p>
+<ul>
+    <li>Ability to upload files and images via cloud-based storage (S3, RDS)
+    <li>Third-party Authentication with Google Sign-in
+    <li>JWT Authentication
+    <li>Real-time Messaging System via WebSockets
+    <li>Built-in PDF Viewer with AI integration to answer queries, create quizzes based on material 
+
+</ul>
+
 
 <h2>Secondary Features</h2>
 <p>Planned features that will likely be added after the core functionality is complete
@@ -37,6 +44,11 @@
 
 
 <h2>History</h2>
+<li>JWT Authentication, Google Sign-in, Spring Security (Completed Nov 30)
+<li>WebSockets -  (Completed December 3)
+<li>Built-in PDF Viewer with AI integration to answer queries, create quizzes based on specific material (Completed December 12)</li>
+
+<br/>
 
 <p><b>November 23-25, 2026</b>
 <ul>
