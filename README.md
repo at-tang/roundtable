@@ -4,9 +4,9 @@
 <h1>Roundtable - AI-Powered Collaborative Learning Platform</h1>
 </hr>
 <p>A prototype full-stack web application designed for university students to connect and collaborate with one another in their learning, providing a shared platform for students to discuss course content, share written lecture notes, and support each other in their endeavours.</p>
-<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS), Docker
+<p><b>Tech Stack: </b> JavaScript/TypeScript, React, Next.js, Java, Spring Boot, SQL, PostgreSQL, AWS (EC2, S3, RDS)
 
-<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets, EmbedPDF, Spring AI
+<p><b>Libraries/Tools Used:</b> TipTap, NextAuth (OAuth 2.0), Spring Security, WebSockets, EmbedPDF, Spring AI, Ollama
 
 
 <h2>Features</h2>
@@ -17,16 +17,17 @@
     <li>Security features such as Spring Security, JWT, authentication (Complete Nov 30)
     <li>Built in Rich Text Editor (Completed December 2)
     <li>Real-time Messaging System (Complete December 3)
-    <li>Built-in PDF Viewer with AI integration to answer queries, create quizzes based on material
+    <li>Built-in PDF Viewer with AI integration to answer queries, create quizzes based on material (Completed December 12)
     <li>Sleek, detailed UI to provide a comfortable experience
 </ul>
 
 
 <h2>Screenshots</h2>
-<p>TBD - The project is not currently at a stage where meaningful screenshots can be made.
+
+<img src="/common_assets/roundtable_logo_title_white.png"/>
 
 <h2>Secondary Features</h2>
-<p>Features that will likely be added after the core functionality is complete
+<p>Planned features that will likely be added after the core functionality is complete
 <ul>
 <li>The ability to save specific resources (2)
 <li>Calendar system to plan events and get togethers (1)
