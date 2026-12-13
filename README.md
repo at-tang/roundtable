@@ -24,7 +24,7 @@
 
 <h2>Screenshots</h2>
 
-<img src="/common_assets/roundtable_logo_title_white.png"/>
+<img src='common_assets/roundtable_sample_screenshot_1.jpg'/>
 
 <h2>Secondary Features</h2>
 <p>Planned features that will likely be added after the core functionality is complete
