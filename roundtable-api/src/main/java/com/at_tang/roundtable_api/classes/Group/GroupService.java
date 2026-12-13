@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import com.at_tang.roundtable_api.classes.SearchQueryParamsDto;
+import com.at_tang.roundtable_api.classes.SearchQueryResultDto;
 import com.at_tang.roundtable_api.classes.Channel.Channel;
 import com.at_tang.roundtable_api.classes.Channel.dto.ChannelThumbnailDto;
 import com.at_tang.roundtable_api.classes.Folder.Folder;
@@ -197,6 +199,46 @@ public class GroupService {
             result.add(convertGroupToThumbnail(g, true));
         }
         
+        return ResponseEntity.ok(result);
+    }
+
+    @Transactional
+    public ResponseEntity<SearchQueryResultDto<GroupThumbnailDto>> getGroupsPaginated(
+        Authentication auth,
+        SearchQueryParamsDto searchQuery
+    ) {
+        Optional<User> user = userRepository.findByEmail(auth.getName());
+        if (user.isEmpty()) return ResponseEntity.notFound().build();
+        if (searchQuery.limit() <= 0 || searchQuery.limit() > 100 || searchQuery.offset() < 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        System.out.println("Time is " + searchQuery.time());
+
+        List<Group> groups = groupRepository.getGroupsPaginated(
+            searchQuery.time(),
+            searchQuery.query(),
+            searchQuery.limit() + 1,
+            searchQuery.offset()
+        );
+        boolean nextPage = groups.size() > searchQuery.limit();
+        if (nextPage) groups.removeLast();
+
+        List<GroupThumbnailDto> elements = new ArrayList<>();
+        for (Group group : groups) {
+            boolean userJoined = groupMembershipRepository.existsByUserIdAndGroupId(
+                user.get().getId(),
+                group.getId()
+            );
+            elements.add(convertGroupToThumbnail(group, userJoined));
+        }
+
+        SearchQueryResultDto<GroupThumbnailDto> result = new SearchQueryResultDto<>();
+        result.setNextPage(nextPage);
+        result.setTotalEntries(Math.toIntExact(
+            groupRepository.countGroupsMatching(searchQuery.time(), searchQuery.query())
+        ));
+        result.setElements(elements);
         return ResponseEntity.ok(result);
     }
 

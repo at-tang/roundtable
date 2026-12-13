@@ -1,9 +1,10 @@
 import { ChangeEvent } from "react"
 
 export default function FileUpload(
-    {onChange}:
+    {onChange, accepts = ".pdf image/*"}:
     {
-        onChange: (nextValue: File) => any
+        onChange: (nextValue: File) => any,
+        accepts?: string
     }
 ) {
     const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -14,7 +15,7 @@ export default function FileUpload(
     }
     return (
         <div>
-            <input onChange={handleFileChange} type="file" accept=".pdf, image/*"/>
+            <input onChange={handleFileChange} type="file" accept={accepts}/>
         </div>
     )
 }

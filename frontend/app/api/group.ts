@@ -4,6 +4,8 @@ import type {
   EditGroupDescriptionDto,
   GroupDetailDto,
   GroupThumbnailDto,
+  SearchQueryParamsDto,
+  SearchQueryResultDto,
 } from "./types";
 
 const GROUP_API_BASE = `${process.env.NEXT_PUBLIC_BACKEND ?? ""}/api/private/group`;
@@ -81,6 +83,24 @@ export function getUserGroups(
 ) {
   return apiRequest<GroupThumbnailDto[]>(
     `${GROUP_API_BASE}/get/user`,
+    { method: "GET", token, signal },
+  );
+}
+
+export function getGroupsPaginated(
+  query: SearchQueryParamsDto,
+  token: string | null,
+  signal?: AbortSignal,
+) {
+  const url = appendSearchParams(`${GROUP_API_BASE}/get/paginated`, {
+    limit: query.limit,
+    offset: query.offset,
+    query: query.query,
+    time: query.time,
+  });
+
+  return apiRequest<SearchQueryResultDto<GroupThumbnailDto>>(
+    url,
     { method: "GET", token, signal },
   );
 }

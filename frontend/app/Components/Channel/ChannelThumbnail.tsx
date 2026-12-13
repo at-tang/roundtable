@@ -15,9 +15,7 @@ export default function ChannelThumbnail({channel}: {channel: ChannelThumbnailDt
                 <QuestionAnswerRoundedIcon/>
                 <p>{channel.name}</p>
 
-                
-
-
+            
             </div>
 
             <div className="flex-1"/>

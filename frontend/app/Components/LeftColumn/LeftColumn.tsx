@@ -66,9 +66,9 @@ export default function LeftColumn() {
 
                     <LeftColumnButton
                     text="Explore Groups"
-                    link="/u/group/create"
+                    link="/u/explore"
                     expand={expand}
-                    clickFunction={() => {router.push("/u/group/create")}}
+                    clickFunction={() => {router.push("/u/explore")}}
                     >
                         <ManageSearchRoundedIcon fontSize="inherit"/>
                         

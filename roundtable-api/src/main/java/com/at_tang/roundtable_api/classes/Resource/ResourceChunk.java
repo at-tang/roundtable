@@ -39,8 +39,8 @@ public class ResourceChunk {
     @Column(columnDefinition = "TEXT")
     private String content;
     
-    @Column(name = "embedding", columnDefinition = "vector(1024)")
+    @Column(name = "embedding", columnDefinition = "vector(768)")
     @JdbcTypeCode(SqlTypes.VECTOR)
-    @Array(length = 1024)
+    @Array(length = 768)
     private float[] embedding;  
 }

@@ -11,6 +11,7 @@ import { Suspense, useEffect, useState } from "react";
 
 import KeyboardBackspaceRoundedIcon from '@mui/icons-material/KeyboardBackspaceRounded';
 import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
+import AIQuery from "./AIQuery";
 
 const PDFViewer = dynamic(
     () => import("@embedpdf/viewer-react").then((module) => module.PDFViewer),
@@ -54,10 +55,10 @@ function ResourceViewMain(
 
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
 
             {resource &&
-            <div className="flex flex-col h-full">
+            <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
                 <header className="flex items-center gap-3 mb-3">
                     <DefaultButton clickFunction={() => {router.push(`/u/group/${resource.groupId}/home`)}}>
                         <KeyboardBackspaceRoundedIcon/>
@@ -73,20 +74,24 @@ function ResourceViewMain(
 
                 <div className="mb-3"/>
                 <Heading text={`${resource.name}`}/>
-                <main className="flex flex-col flex-1 md:flex-row gap-6">
-                    <div className="flex flex-col flex-1">
+
+                <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-hidden md:flex-row">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                         {resource.type == "application/pdf" && 
-                        <div className="w-full h-full rounded-lg">
-                            <PDFViewer src={resource.link} theme={{accent: "#56ba70", preference: "light", light: {border: "#000000", "page-background": "#f7f9fa", text: "#78909c"}}}  className="bg-white text-text-"/>
+                        <div className="h-full min-h-0 min-w-0 w-full overflow-hidden rounded-lg">
+                            <PDFViewer src={resource.link} theme={{accent: "#56ba70", preference: "light", light: {border: "#c6cacc", "page-background": "#f7f9fa", text: "#78909c"}}}  className="bg-white border-outl"/>
 
                         </div>
                         }
                     </div>
 
-                    <section className="h-48 rounded-lg border border-outline bg-container p-3 md:p-6 md:h-full w-full md:w-96">
-                        <p>ROUNDTABLE AI ASSISTANT</p>
+                    <div className="h-48 min-h-0 min-w-0 w-full shrink-0 overflow-hidden transition-all md:h-full md:w-96">
+                        <AIQuery resource={resource}/>
+                    </div>
 
-                    </section>  
+                    
+
+
                 </main>              
             </div>
 

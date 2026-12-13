@@ -25,9 +25,9 @@ boolean existsByResourceId(Long resourceId);
     @Query(value = """
             SELECT rc.*
             FROM resource_chunks rc
-            JOIN resources r ON r.id = rc.resource_id
+            JOIN resource r ON r.id = rc.resource_id
             WHERE r.folder_id = (
-                SELECT folder_id FROM resources WHERE id = :resourceId
+                SELECT folder_id FROM resource WHERE id = :resourceId
             )
             ORDER BY rc.embedding <=> CAST(:queryEmbedding AS vector)
             LIMIT :limit

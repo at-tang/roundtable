@@ -245,10 +245,10 @@ function MainChannel() {
 
             <div className="h-[1px] bg-outline my-1.5"/>
 
-            <section onScroll={handleScroll} ref={chatContainerRef} className="flex-1 overflow-y-scroll mb-1.5 flex flex-col gap-1.5">
+            <section onScroll={handleScroll} ref={chatContainerRef} className="flex-1 overflow-y-scroll mb-1.5 flex flex-col gap-2 w-full">
                 <EndLoader onVisible={retrieveOlderPosts}/>
                 {messages.map((message) => {return (
-                    <div key={message.id} data-message-id={message.id}>
+                    <div key={message.id} data-message-id={message.id} className="max-w-120 bg-gray-100">
                         <MessageDetails message={message}/>
 
                     </div>
@@ -256,7 +256,7 @@ function MainChannel() {
                 <div ref={bottomRef} className="h-0.5"/>
             </section>
 
-            <section className="w-full h-36 bg-gray-200 min-h-0 flex mb-3">
+            <section className="w-full flex-1 max-h-36 bg-gray-200 flex mb-3">
                 <RichTextEditor value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
                 
             </section>

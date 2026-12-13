@@ -58,7 +58,7 @@ export default function UserSettingsPage() {
 
             <div className="h-px bg-outline"/>
 
-            <FileUpload onChange={(nextValue) => {setNewProfilePicture(nextValue)}}/>
+            <FileUpload onChange={(nextValue) => {setNewProfilePicture(nextValue)}} accepts="images/*"/>
             <DefaultButton clickFunction={() => {handleChangeProfilePicture()}}>
                 Submit
             </DefaultButton>

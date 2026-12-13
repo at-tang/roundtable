@@ -20,6 +20,7 @@ export default function GroupThumbnail({group}: {group: GroupThumbnailDto}) {
         else {
             const response = await removeUserFromGroupSelf(group.id, session?.id_token);
         }
+        //router.push(`/u/group/${group.id}/home`)
         setInGroup((old) => {return !old});
     }
     return (
@@ -34,6 +35,7 @@ export default function GroupThumbnail({group}: {group: GroupThumbnailDto}) {
                 <Image src={group.profilePicture} alt={`${group.name} Profile Picture`} width={512} height={512}  className="rounded-full border-3 border-text-light w-12 mb-1.5"/>
                 <h1 className="text-lg mb-2 text-text-light">{group.name}</h1>
                 <hr className="mb-4"/>
+
 
                 <div className="flex justify-center flex-1 items-center gap-6">
                     <DefaultButton text="Enter" clickFunction={() => {router.push(`/u/group/${group.id}/home`)}}/>

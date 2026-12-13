@@ -49,5 +49,51 @@ body {
   hr {
     margin-bottom: 3px;
   }
+
+  [data-resize-container] {
+    max-width: 100%;
+  }
+
+  [data-resize-wrapper] {
+    max-width: 100%;
+  }
+
+  [data-resize-wrapper] img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-resize-handle] {
+    width: 12px;
+    height: 12px;
+    z-index: 10;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    background: #54b16c;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+    opacity: 0;
+  }
+
+  [data-resize-container].ProseMirror-selectednode [data-resize-handle],
+  [data-resize-container]:hover [data-resize-handle] {
+    opacity: 1;
+  }
+
+  [data-resize-handle="top-left"] {
+    cursor: nwse-resize;
+  }
+
+  [data-resize-handle="top-right"] {
+    cursor: nesw-resize;
+  }
+
+  [data-resize-handle="bottom-left"] {
+    cursor: nesw-resize;
+  }
+
+  [data-resize-handle="bottom-right"] {
+    cursor: nwse-resize;
+  }
 }
 

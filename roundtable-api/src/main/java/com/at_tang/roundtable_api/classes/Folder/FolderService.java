@@ -1,10 +1,22 @@
 package com.at_tang.roundtable_api.classes.Folder;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import javax.imageio.ImageIO;
+
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.graphics.PDXObject;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
@@ -395,7 +407,7 @@ public class FolderService {
 
         String queryEmbedding = Arrays.toString(embeddingModel.embed(query));
         List<String> relevantChunks = resourceChunkRepository
-            .findNearestByResourceId(resourceId, queryEmbedding, 4) // Find chunks
+            .findNearestByResourceId(resourceId, queryEmbedding, 10) // Find chunks
             .stream()
             .map(ResourceChunk::getContent)
             .toList();
@@ -465,7 +477,7 @@ public class FolderService {
     }
 
     @Transactional
-    public List<ResourceChunk> createResourceChunksUsingKey(String key) {
+    public List<ResourceChunk> createResourceChunksUsingKey(String key) throws IOException {
         /*
         Helper function
         Creates chunks for each PDF resource, mainly for AI access
@@ -486,6 +498,8 @@ public class FolderService {
         TokenTextSplitter tts = TokenTextSplitter.builder().withChunkSize(800).build();
         List<Document> splitDocs = tts.apply(pages);
 
+
+
         // Build and save ResourceChunk entities
         List<ResourceChunk> chunks = splitDocs.stream()
                 .map(doc -> {
@@ -498,8 +512,55 @@ public class FolderService {
                 })
                 .toList();
 
+
+        // Images
+        try (PDDocument pdfDoc = Loader.loadPDF(pdfBytes)) {
+            for (int i = 0; i < pdfDoc.getNumberOfPages(); i++) {
+                int pageNumber = i + 1;
+                PDResources resources = pdfDoc.getPage(i).getResources();
+                if (resources == null) continue;
+
+                for (COSName name : resources.getXObjectNames()) {
+                    PDXObject xObject = resources.getXObject(name);
+                    if (xObject instanceof PDImageXObject imageXObject) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        ImageIO.write(imageXObject.getImage(), "png", baos);
+                        String base64Png = Base64.getEncoder().encodeToString(baos.toByteArray());
+
+                        float[] imageEmbedding = embedImageWithOllama("embeddinggemma-2:440m", base64Png);
+
+                        ResourceChunk imgChunk = new ResourceChunk();
+                        imgChunk.setResource(resource);
+                        imgChunk.setContent("[Image - Page " + pageNumber + "]");
+                        imgChunk.setEmbedding(imageEmbedding);
+                        chunks.add(imgChunk);
+                    }
+                }
+            }
+        }
+
         return resourceChunkRepository.saveAll(chunks);
     }
+
+    private float[] embedImageWithOllama(String model, String base64Image) {
+        Map<String, Object> payload = Map.of(
+                "model", model,
+                "input", List.of(base64Image)
+        );
+
+        OllamaEmbedResponse response = ollamaRestClient.post()
+                .uri("/api/embed")
+                .body(payload)
+                .retrieve()
+                .body(OllamaEmbedResponse.class);
+
+        if (response == null || response.embeddings() == null || response.embeddings().isEmpty()) {
+            throw new IllegalStateException("No embedding returned from Ollama for image");
+        }
+        return response.embeddings().getFirst();
+    }
+
+    public record OllamaEmbedResponse(List<float[]> embeddings) {}
 
 
 

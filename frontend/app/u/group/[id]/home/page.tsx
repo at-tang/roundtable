@@ -14,6 +14,8 @@ import CreateChannelButton from "./CreateChannel";
 import ChannelThumbnail from "@/app/Components/Channel/ChannelThumbnail";
 import CreateFolder from "./CreateFolder";
 
+
+
 export default function GroupHomepage() {
     return (
         <Suspense>
@@ -84,7 +86,7 @@ function GroupHomepageView() {
 
             <section className="mb-6">
                 <Heading text="Channels"/>
-                <div className="p-3 flex gap-3 flex-col mb-3">
+                <div className="p-3 flex gap-3 flex-col">
                 {
                     group?.channels.map((channel) => {return (
                         <div key={channel.id}>
@@ -97,13 +99,16 @@ function GroupHomepageView() {
                 {group && <CreateChannelButton groupId={group.id}/>}
             </section>
 
-            <Heading text="Resources"/>
-            <div className="mt-3 flex flex-col gap-3">
-                {group?.folders.map((folder) => (
-                    <FolderDetail key={folder.id} folder={folder}/>
-                ))}
-            </div>
-            {group && <CreateFolder groupId={group.id}/>}
+            <section>
+
+                <Heading text="Resources"/>
+                <div className="mt-3 flex flex-col gap-3 mb-3">
+                    {group?.folders.map((folder) => (
+                        <FolderDetail key={folder.id} folder={folder}/>
+                    ))}
+                </div>
+                {group && <CreateFolder groupId={group.id}/>}
+            </section>
 
             
             

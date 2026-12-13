@@ -13,12 +13,23 @@ public interface GroupRepository extends JpaRepository<Group, Long> {
     public List<Group> getAllGroupsByUser(@Param("userId") Long userId);
 
     @Query(value="""
-        SELECT * FROM groups g WHERE g.date_created < :time 
-        AND (g.name ILIKE CONCAT('%', :query, '%')
-        OR g.description ILIKE CONCAT('%', :query, '%')) 
+        SELECT * FROM groups g
+        WHERE (g.date_created < :time)
+        AND (:query IS NULL OR :query = ''
+             OR g.name ILIKE CONCAT('%', :query, '%')
+             OR g.description ILIKE CONCAT('%', :query, '%'))
+        ORDER BY g.date_created DESC, g.id DESC
         LIMIT :limit OFFSET :offset
-        """,nativeQuery=true)
+        """, nativeQuery = true)
     public List<Group> getGroupsPaginated(@Param("time") Instant time, @Param("query") String query, @Param("limit") int limit, @Param("offset") int offset);
 
+    @Query(value="""
+        SELECT COUNT(*) FROM groups g
+        WHERE (g.date_created < :time)
+        AND (:query IS NULL OR :query = ''
+             OR g.name ILIKE CONCAT('%', :query, '%')
+             OR g.description ILIKE CONCAT('%', :query, '%'))
+        """, nativeQuery = true)
+    public long countGroupsMatching(@Param("time") Instant time, @Param("query") String query);
 
 }

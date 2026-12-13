@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.at_tang.roundtable_api.classes.SearchQueryParamsDto;
+import com.at_tang.roundtable_api.classes.SearchQueryResultDto;
 import com.at_tang.roundtable_api.classes.Group.dto.CreateGroupDto;
 import com.at_tang.roundtable_api.classes.Group.dto.EditGroupDescriptionDto;
 import com.at_tang.roundtable_api.classes.Group.dto.GroupDetailDto;
@@ -58,6 +61,14 @@ public class GroupController {
     @GetMapping("/get/user")
     public ResponseEntity<List<GroupThumbnailDto>> getUserGroups(Authentication auth) {
         return groupService.getUserGroups(auth);
+    }
+
+    @GetMapping("/get/paginated")
+    public ResponseEntity<SearchQueryResultDto<GroupThumbnailDto>> getGroupsPaginated(
+        Authentication auth,
+        @ModelAttribute SearchQueryParamsDto searchQueryParams
+    ) {
+        return groupService.getGroupsPaginated(auth, searchQueryParams);
     }
 
     @GetMapping("/get/detail")

@@ -99,7 +99,7 @@
 
 <p><b>December 6-8, 2026</b>
 <ul>
-<li>Due to exam season, progress on the project will become slightly less frequent.
+<li>Due to exam season, progress on the project will become slightly less rapid.
 <li>Added functionality for users to upload files to folders
 <li>Implemented a page to view PDFs and images uploaded to the site, which retrieves the data from AWS S3
 </ul>
@@ -115,5 +115,11 @@
 <li>Developed two backend AI-related functions to ask queries about resources/folders and generate quizzes based on content
 </ul>
 
+<p><b>December 11, 2026</b>
+<ul>
+<li>Mainly focused on connecting the bridges between the many islands of features I have developed.
+<li>Implemented user settings to change username and profile picture
+<li>Added Join/Leave buttons for groups
+</ul>
 
 

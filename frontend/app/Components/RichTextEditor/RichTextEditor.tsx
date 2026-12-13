@@ -10,6 +10,7 @@ import {
 } from "@tiptap/react";
 import Image from '@tiptap/extension-image'
 import StarterKit from "@tiptap/starter-kit";
+import FileHandler from '@tiptap/extension-file-handler'
 import { BUTTON_BASE_CLASS } from "../Button/DefaultButton";
 import TextAlign from '@tiptap/extension-text-align'
 
@@ -22,6 +23,10 @@ import FormatListBulletedRoundedIcon from '@mui/icons-material/FormatListBullete
 import FormatAlignLeftRoundedIcon from '@mui/icons-material/FormatAlignLeftRounded';
 import FormatAlignCenterRoundedIcon from '@mui/icons-material/FormatAlignCenterRounded';
 import FormatAlignRightRoundedIcon from '@mui/icons-material/FormatAlignRightRounded';
+
+import PanoramaRoundedIcon from '@mui/icons-material/PanoramaRounded';
+import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
+import Resizer from "react-image-file-resizer";
 
 export interface RichTextEditorProps {
   value: string;
@@ -36,6 +41,30 @@ interface EditorMenuProps {
   editor: Editor | null;
 }
 
+function fileToBase64(file: File) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
+const resizeFile = (file: File) =>
+  new Promise((resolve) => {
+    Resizer.imageFileResizer(
+      file,
+      1080, // maxWidth
+      1080, // maxHeight
+      "JPEG", // compressFormat (JPEG, PNG, WEBP)
+      80, // quality (0 to 100)
+      0, // rotation
+      (uri) => {
+        resolve(uri);
+      },
+      "file" // outputType: "base64" | "blob" | "file"
+    );
+  });
 
  
 
@@ -72,7 +101,7 @@ function EditorMenu({ editor }: EditorMenuProps) {
 
 
   return (
-    <div className="flex shrink-0 flex-wrap gap-1 border-b border-outline bg-container p-3">
+    <div className="flex shrink-0 flex-wrap gap-1 border-b border-outline bg-container-indent p-3">
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleBold().run()}
@@ -150,15 +179,25 @@ function EditorMenu({ editor }: EditorMenuProps) {
 
       {/* Images, Links :============================================*/}
 
+      <div className="mx-1.5"/>
+
       <button
         type="button"
         onClick={() => addImage()}
         aria-pressed={editorState.bold}
         className={btnClass(editorState.bold)}
       >
-        <FormatBoldRoundedIcon fontSize="small"/>
+        <PanoramaRoundedIcon fontSize="small"/>
       </button>
 
+      <button
+        type="button"
+        onClick={() => addImage()}
+        aria-pressed={editorState.bold}
+        className={btnClass(editorState.bold)}
+      >
+        <LinkRoundedIcon fontSize="small"/>
+      </button>
       {/* Undo / Redo :============================================*/}
 
       <div className="flex-1"/>
@@ -204,11 +243,40 @@ export function RichTextEditor({
   hideConfig = false,
   className = "",
 }: RichTextEditorProps) {
+
+
   const editor = useEditor({
-    extensions: [StarterKit, 
-      Image.configure({allowBase64: true}),
+    extensions: [
+      StarterKit, 
+      Image.configure({
+        allowBase64: true,
+        resize: {
+          enabled: true,
+          directions: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+          minWidth: 50,
+          minHeight: 50,
+          alwaysPreserveAspectRatio: true,
+        },
+      }),
     TextAlign.configure({
       types: ['heading', 'paragraph'],
+    }),
+
+    FileHandler.configure({
+      allowedMimeTypes: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
+      consumePasteEvent: true,
+      onPaste: async (currentEditor, files: File[]) => {
+        for (const file of files) {
+          const resizedFile: File = await resizeFile(file);
+          const base64Url = await fileToBase64(resizedFile)
+
+          currentEditor
+            .chain()
+            .focus()
+            .setImage({ src: base64Url, alt: file.name })
+            .run()
+        }
+      },
     })],
     content: value || EMPTY_DOC,
     editable: !disabled,
@@ -223,6 +291,8 @@ export function RichTextEditor({
       onChange(currentEditor.getHTML());
     },
   });
+
+
 
   useEffect(() => {
     if (!editor) return;
