@@ -19,7 +19,7 @@
   --color-text-light: #78909C;
   --color-text-dark: #5E6366;
   --color-accent-light: #BFE4C8;
-  --color-accent-medium: #56BA70;
+  --color-accent-medium: #47B965;
   --color-accent-dark: #54B16C;
   --color-outline: #C6CACC;
 }
@@ -27,6 +27,22 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+.message-content {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.message-content img,
+.message-content [data-resize-container],
+.message-content [data-resize-wrapper] {
+  max-width: 100%;
+}
+
+.message-content img {
+  display: block;
+  height: auto;
 }
   
 

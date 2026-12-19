@@ -40,7 +40,11 @@ export interface CreateChannelDto {
   name: string;
   description: string;
   type: string;
-  groupId: number;
+  groupId: number | null;
+  folderId: number | null;
+  totalMessages: number;
+  groupProfilePicture: string;
+  groupName: string;
 }
 
 export interface ChannelThumbnailDto {
@@ -53,8 +57,12 @@ export type ChannelDetailDto = {
   id: number;
   name: string;
   description: string;
+  type: string;
   groupId: number | null;
   folderId: number | null;
+  totalMessages: number;
+  groupProfilePicture: string;
+  groupName: string;
 };
 
 export interface MessageDto {

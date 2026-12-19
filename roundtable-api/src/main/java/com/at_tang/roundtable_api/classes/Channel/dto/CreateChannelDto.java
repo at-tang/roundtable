@@ -6,7 +6,10 @@ public record CreateChannelDto(
     String description,
     String type,
     Long groupId,
-    Long folderId
+    Long folderId,
+    int totalMessages,
+    String groupProfilePicture,
+    String groupName
 ) {
     
 }

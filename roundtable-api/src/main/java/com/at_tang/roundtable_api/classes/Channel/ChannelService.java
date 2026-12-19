@@ -142,13 +142,22 @@ public class ChannelService {
 
         Channel c = channel.get();
 
+        // Group Profile Picture, convert to s3 link if stored on AWS
+        String groupProfilePicture = c.getGroup().getProfilePicture();
+        if (c.getGroup().getProfilePicture().charAt(0) != '/'){
+            groupProfilePicture = s3.createDownloadUrl(groupProfilePicture);
+        }
+
         CreateChannelDto cc = new CreateChannelDto(
             c.getId(),
             c.getName(),
             c.getDescription(),
             "",
             c.getFolder() == null ? c.getGroup().getId() : null,
-            c.getFolder() == null ? null : c.getFolder().getId()
+            c.getFolder() == null ? null : c.getFolder().getId(),
+            messageRepository.countMessagesByChannelId(channelId),
+            groupProfilePicture,
+            c.getGroup().getName()
         );
         return ResponseEntity.ok(cc);
 
@@ -250,7 +259,7 @@ public class ChannelService {
         if (messages.size() <= sq.limit()) result.setNextPage(false);
         else result.setNextPage(true);
 
-        if (elements.size() > 0) elements.removeLast();
+        if (elements.size() > 0) elements.removeFirst();
         
         result.setElements(elements);
     

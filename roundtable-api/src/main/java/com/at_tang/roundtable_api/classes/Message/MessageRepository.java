@@ -18,4 +18,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @Query(value="SELECT * FROM messages m WHERE pinned = true AND channel_id = :channel_id ORDER BY date_created DESC LIMIT 1", nativeQuery = true)
     public Optional<Message> getLatestPinnedMessageByChannel(@Param("channel_id") Long channelId);
+
+    @Query(value="SELECT COUNT(*) FROM messages m WHERE m.channel_id = :channelId", nativeQuery = true)
+    public int countMessagesByChannelId(@Param("channelId") Long channelId);
 }

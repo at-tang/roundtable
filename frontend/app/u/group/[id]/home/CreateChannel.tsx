@@ -3,6 +3,7 @@
 import { createChannel } from '@/app/api/channel';
 import type { CreateChannelDto } from '@/app/api/types';
 import DefaultButton from '@/app/Components/Button/DefaultButton';
+import { RichTextEditor } from '@/app/Components/RichTextEditor/RichTextEditor';
 import SingleLineInput from '@/app/Components/Search/SingleLineInput';
 import Heading from '@/app/Components/Text/Heading';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
@@ -28,7 +29,11 @@ function CreateChannel({groupId}: {groupId: number}) {
         name: "",
         description: "",
         groupId,
-        type: "default"
+        type: "default",
+        folderId: null,
+        totalMessages: 0,
+        groupProfilePicture: "",
+        groupName: ""
 
     });
 
@@ -53,6 +58,7 @@ function CreateChannel({groupId}: {groupId: number}) {
                     <div className="text-text-light p-3">
                         <Heading text="Create Channel"></Heading>
                         <SingleLineInput maxLength={50} minLength={0} placeholder="Enter the channel title here" promptText="Channel Title" value={userInput.name} onChange={(e) => {return setUserInput((old) => {return {...old, name: e}})}}/>
+                        <RichTextEditor value={userInput.description} onChange={(e) => {return {...userInput, description: e}} }/>
                         <div className="mb-6"/>
                         <div className="flex justify-center">
                             <DefaultButton text="Submit" clickFunction={() => {createChannelBackend()}}/>

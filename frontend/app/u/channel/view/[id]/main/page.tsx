@@ -17,6 +17,8 @@ import AddCommentRoundedIcon from '@mui/icons-material/AddCommentRounded';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import AssistantPhotoIcon from '@mui/icons-material/AssistantPhoto';
 import EndLoader from "@/app/Components/EndLoader/EndLoader";
+import QuestionAnswerRoundedIcon from '@mui/icons-material/QuestionAnswerRounded';
+import Image from "next/image";
 
 export default function MainChannelView() {
     return (
@@ -225,66 +227,122 @@ function MainChannel() {
 
     return (
         <div className="flex flex-col h-full w-full">
-            <DefaultButton text="" clickFunction={() => {
-                if (channel?.folderId === null) router.push(`/u/group/${channel.groupId}/home`)
-                else router.push(`/u/folder/view/${channel?.folderId}`)
-            }}>
-                <ArrowBackRoundedIcon/>
-            </DefaultButton>
-            <div className="mb-6"/>
-            <Heading text={channel?.name}/>
-
-            <div className="max-h-30 overflow-y-scroll scrollbar-none">
-                {pinnedMessages.map((message) => {return (
-                    <div key={message.id} data-message-id={message.id}>
-                        <MessageDetails message={message}/>
-
-                    </div>
-                )})}
+            <div className="w-48">
+                <DefaultButton text="" clickFunction={() => {
+                    if (channel?.folderId === null) router.push(`/u/group/${channel.groupId}/home`)
+                    else router.push(`/u/folder/view/${channel?.folderId}`)
+                }}>
+                    <ArrowBackRoundedIcon/>
+                    Back to Group
+                </DefaultButton>
             </div>
+            <div className="mb-6"/>
+            
 
-            <div className="h-[1px] bg-outline my-1.5"/>
+            <main className="flex min-h-0 flex-1 gap-6">
+                <div className="flex min-h-0 w-full flex-1 flex-col">
+                    <Heading text={channel?.name}/>
+                    {/* Messages */}
 
-            <section onScroll={handleScroll} ref={chatContainerRef} className="flex-1 overflow-y-scroll mb-1.5 flex flex-col gap-2 w-full">
-                <EndLoader onVisible={retrieveOlderPosts}/>
-                {messages.map((message) => {return (
-                    <div key={message.id} data-message-id={message.id} className="max-w-120 bg-gray-100">
-                        <MessageDetails message={message}/>
+                    <div className="max-h-30 shrink-0 overflow-y-scroll scrollbar-none">
+                        {pinnedMessages.map((message) => {return (
+                            <div key={message.id} data-message-id={message.id}>
+                                <MessageDetails message={message}/>
+
+                            </div>
+                        )})}
+                    </div>
+
+                    <div className="h-[1px] bg-outline my-1.5"/>
+
+                    <section onScroll={handleScroll} ref={chatContainerRef} className="mb-1.5 flex min-h-0 w-full flex-1 flex-col gap-2 overflow-y-auto">
+                        <EndLoader onVisible={retrieveOlderPosts}/>
+                        {messages.map((message) => {return (
+                            <div key={message.id} data-message-id={message.id} className="w-full min-w-0 max-w-120">
+                                <MessageDetails message={message}/>
+
+                            </div>
+                        )})}
+                        <div ref={bottomRef} className="h-0.5"/>
+                    </section>
+
+                    {/* Editor */}
+
+                    <section className="mb-3 flex max-h-36 w-full shrink-0 bg-gray-200">
+                        <RichTextEditor value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
+                        
+                    </section>
+
+                    {/* Menu */}
+
+                    <section className="flex gap-3">
+                        <DefaultButton text="Submit Message" clickFunction={() => {handleSubmitMessage()}}>
+                            <AddCommentRoundedIcon/>
+                        </DefaultButton>
+
+                        <Tooltip title="Pin this message?" className="bg-accent-medium font-questrial" placement="top">
+                            <button onClick={() => {setUserMessage((old) => {return {...old, pinned: !userMessage.pinned}})} } className={(((userMessage.pinned === true) ? " bg-yellow-400 text-white " : " bg-container-indent ") + " w-10 h-10 flex items-center justify-center rounded-lg transition-all hover:cursor-pointer hover:scale-102" )}>
+                                
+                                <PriorityHighRoundedIcon fontSize="medium"/>
+                            </button>
+                        </Tooltip>
+
+                        <div className="flex-1"/>
+
+                        <DefaultButton clickFunction={() => {}}>
+                                <FavoriteIcon/>
+                        </DefaultButton>
+
+                        <DefaultButton clickFunction={() => {}}>
+                                <AssistantPhotoIcon/>
+                        </DefaultButton>
+                    </section>
+                </div>
+
+                <div className=" hidden w-100 lg:flex flex-col h-full">
+                    <div className="rounded-lg p-6 bg-container text-text-dark border-outline h-full flex flex-col">
+                        <div className="mb-6 flex gap-3 items-center">
+                            <Image src={channel?.groupProfilePicture || "/profile_picture_placeholder.png"} alt="Group Profile Picture" width={512} height={512} className="w-12 h-12 rounded-full border-2 border-outline"/>
+                            <p className="text-xl font-bold">{channel?.groupName || "Loading..."}</p>
+
+                        </div>
+
+
+                        <p className="mb-6">ABOUT THIS CHANNEL</p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                        <div className="flex-1"/>
+                        <div className="p-3 h-32 bg-accent-medium text-white bg-linear-to-br from-accent-medium from-30% to-accent-dark rounded-lg flex flex-col gap-0">
+                            <div className="flex h-18 bg-accent-medium">
+                                <div className="text-6xl"><QuestionAnswerRoundedIcon fontSize="inherit"/></div>
+                                <div className="flex-1"/>
+                                <div className="text-6xl self-end font-bold">{channel?.totalMessages}</div>
+                            </div>
+
+                            <p className="text-2xl text-end">Total Messages</p>
+
+
+
+
+                        </div>
+
+                        <div className="h-3"/>
+
+                        <div className="rounded-lg bg-accent-medium p-3 text-white font-bold text-center">
+                            Last Update: {(messages.length !== 0) ? new Date(messages.at(-1).dateCreated).toDateString() : "Waiting"}
+                        </div>
+                    </div>
+
+                    <div className="flex-1">
 
                     </div>
-                )})}
-                <div ref={bottomRef} className="h-0.5"/>
-            </section>
-
-            <section className="w-full flex-1 max-h-36 bg-gray-200 flex mb-3">
-                <RichTextEditor value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
-                
-            </section>
-
-            <section className="flex gap-3">
 
 
-                <DefaultButton text="Submit Message" clickFunction={() => {handleSubmitMessage()}}>
-                    <AddCommentRoundedIcon/>
-                </DefaultButton>
 
-                <Tooltip title="Pin this message?" className="bg-accent-medium font-questrial" placement="top">
-                    <button onClick={() => {setUserMessage((old) => {return {...old, pinned: !userMessage.pinned}})} } className={(((userMessage.pinned === true) ? " bg-yellow-400 text-white " : " bg-container-indent ") + " w-10 h-10 flex items-center justify-center rounded-lg transition-all hover:cursor-pointer hover:scale-102" )}>
-                        
-                        <PriorityHighRoundedIcon fontSize="medium"/>
-                    </button>
-                </Tooltip>
+                </div>
+            </main>
 
-                <div className="flex-1"/>
 
-                <DefaultButton clickFunction={() => {}}>
-                         <FavoriteIcon/>
-                </DefaultButton>
 
-                <DefaultButton clickFunction={() => {}}>
-                         <AssistantPhotoIcon/>
-                </DefaultButton>
-            </section>
 
             
 

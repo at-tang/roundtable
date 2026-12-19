@@ -513,54 +513,9 @@ public class FolderService {
                 .toList();
 
 
-        // Images
-        try (PDDocument pdfDoc = Loader.loadPDF(pdfBytes)) {
-            for (int i = 0; i < pdfDoc.getNumberOfPages(); i++) {
-                int pageNumber = i + 1;
-                PDResources resources = pdfDoc.getPage(i).getResources();
-                if (resources == null) continue;
-
-                for (COSName name : resources.getXObjectNames()) {
-                    PDXObject xObject = resources.getXObject(name);
-                    if (xObject instanceof PDImageXObject imageXObject) {
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        ImageIO.write(imageXObject.getImage(), "png", baos);
-                        String base64Png = Base64.getEncoder().encodeToString(baos.toByteArray());
-
-                        float[] imageEmbedding = embedImageWithOllama("embeddinggemma-2:440m", base64Png);
-
-                        ResourceChunk imgChunk = new ResourceChunk();
-                        imgChunk.setResource(resource);
-                        imgChunk.setContent("[Image - Page " + pageNumber + "]");
-                        imgChunk.setEmbedding(imageEmbedding);
-                        chunks.add(imgChunk);
-                    }
-                }
-            }
-        }
-
         return resourceChunkRepository.saveAll(chunks);
     }
 
-    private float[] embedImageWithOllama(String model, String base64Image) {
-        Map<String, Object> payload = Map.of(
-                "model", model,
-                "input", List.of(base64Image)
-        );
-
-        OllamaEmbedResponse response = ollamaRestClient.post()
-                .uri("/api/embed")
-                .body(payload)
-                .retrieve()
-                .body(OllamaEmbedResponse.class);
-
-        if (response == null || response.embeddings() == null || response.embeddings().isEmpty()) {
-            throw new IllegalStateException("No embedding returned from Ollama for image");
-        }
-        return response.embeddings().getFirst();
-    }
-
-    public record OllamaEmbedResponse(List<float[]> embeddings) {}
 
 
 
