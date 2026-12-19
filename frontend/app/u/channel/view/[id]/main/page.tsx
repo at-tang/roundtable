@@ -309,7 +309,11 @@ function MainChannel() {
 
 
                         <p className="mb-6">ABOUT THIS CHANNEL</p>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                        <div className="flex-1">
+                            <div dangerouslySetInnerHTML={{__html: channel?.description}}/>
+
+                        </div>
+                                                
                         <div className="flex-1"/>
                         <div className="p-3 h-32 bg-accent-medium text-white bg-linear-to-br from-accent-medium from-30% to-accent-dark rounded-lg flex flex-col gap-0">
                             <div className="flex h-18 bg-accent-medium">

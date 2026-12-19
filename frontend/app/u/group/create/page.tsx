@@ -10,8 +10,6 @@ import { useSession } from "next-auth/react";
 import Quill from "quill/core";
 import Editor from "quill/core/editor";
 import { useEffect, useState } from "react";
-import ReactQuill from "react-quill-new";
-import "react-quill-new/dist/quill.snow.css";
 import DOMPurify from 'dompurify';
 import { useRouter } from "next/navigation";
 
