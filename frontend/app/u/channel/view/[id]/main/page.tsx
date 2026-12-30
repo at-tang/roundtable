@@ -268,7 +268,15 @@ function MainChannel() {
 
                     {/* Editor */}
 
-                    <section className="mb-3 flex w-full shrink-0 bg-gray-200">
+                    <section
+                        className="mb-3 flex w-full shrink-0 bg-gray-200"
+                        onKeyDown={(event) => {
+                            if (event.shiftKey && event.key === "Enter") {
+                                event.preventDefault();
+                                void handleSubmitMessage();
+                            }
+                        }}
+                    >
                         <RichTextEditor autoGrow value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
                         
                     </section>

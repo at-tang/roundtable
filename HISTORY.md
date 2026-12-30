@@ -94,3 +94,10 @@
 <li>Further work on the UI design of the Chat feature
 <li>Fixed bugs relating to messages
 </ul>
+
+<p><b>December 29, 2026</b>
+<ul>
+<li>Added screenshots
+</ul>
+
+<img src='common_assets/roundtable_sample_screenshot_35.jpg'>

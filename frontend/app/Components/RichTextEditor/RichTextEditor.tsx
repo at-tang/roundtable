@@ -317,7 +317,7 @@ export function RichTextEditor({
       <EditorMenu editor={editor} />
       <EditorContent
         editor={editor}
-        className={`prose max-w-none overflow-y-auto p-3 text-text-dark mx-32 scrollbar-none ${autoGrow ? "max-h-48 flex-none" : "min-h-0 flex-1"}`}
+        className={`prose max-w-none overflow-y-auto p-3 text-text-dark scrollbar-none ${autoGrow ? "max-h-48 flex-none" : "min-h-0 flex-1"}`}
       />
     </div>
   );

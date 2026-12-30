@@ -4,7 +4,9 @@
 
 </hr>
 <br/>
-<p>Roundtable is an <b>social learning platform</b> designed for university to students to connect and colaborate with one another, forming groups based on shared courses and learning goals. In groups, users can connect with one another in group chats, share lecture notes, and organize group events. Users can also leverage AI designed and optimized for their own goals to help interpret notes and construct studying tools like flashcards.
+<p>Roundtable is a <b>social learning platform</b> designed for university to students to connect and colaborate with one another, forming groups based on shared courses and learning goals. In groups, users can connect with one another in group chats, share lecture notes, and organize group events. Users can also leverage AI designed and optimized for their own goals to help interpret notes and construct studying tools like flashcards.
+
+
 
 
 
@@ -14,6 +16,15 @@
 <img src='common_assets/roundtable_sample_screenshot_1.jpg'/>
 <br/>
 <img src='common_assets/roundtable_sample_screenshot_2.jpg'/>
+<br/>
+<br/>
+
+<h2>Demo Videos</h2>
+
+<h3>Real-time Chat</h3>
+<video src='common_assets/roundtable-demo-chat.mp4'></video>
+<br/>
+<br/>
 
 <h2>Features</h2>
 
