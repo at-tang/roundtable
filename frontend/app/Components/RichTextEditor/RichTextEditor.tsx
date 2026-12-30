@@ -55,8 +55,8 @@ const resizeFile = (file: File) =>
   new Promise((resolve) => {
     Resizer.imageFileResizer(
       file,
-      1080, // maxWidth
-      1080, // maxHeight
+      2000, // maxWidth
+      2000, // maxHeight
       "PNG", // compressFormat (JPEG, PNG, WEBP)
       80, // quality (0 to 100)
       0, // rotation
@@ -317,7 +317,7 @@ export function RichTextEditor({
       <EditorMenu editor={editor} />
       <EditorContent
         editor={editor}
-        className={`prose max-w-none overflow-y-auto p-3 text-text-dark ${autoGrow ? "max-h-48 flex-none" : "min-h-0 flex-1"}`}
+        className={`prose max-w-none overflow-y-auto p-3 text-text-dark mx-32 scrollbar-none ${autoGrow ? "max-h-48 flex-none" : "min-h-0 flex-1"}`}
       />
     </div>
   );
