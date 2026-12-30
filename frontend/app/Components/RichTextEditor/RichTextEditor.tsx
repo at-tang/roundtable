@@ -35,6 +35,7 @@ export interface RichTextEditorProps {
   disabled?: boolean;
   className?: string;
   hideConfig?: boolean;
+  autoGrow?: boolean;
 }
 
 interface EditorMenuProps {
@@ -56,7 +57,7 @@ const resizeFile = (file: File) =>
       file,
       1080, // maxWidth
       1080, // maxHeight
-      "JPEG", // compressFormat (JPEG, PNG, WEBP)
+      "PNG", // compressFormat (JPEG, PNG, WEBP)
       80, // quality (0 to 100)
       0, // rotation
       (uri) => {
@@ -242,6 +243,7 @@ export function RichTextEditor({
   disabled = false,
   hideConfig = false,
   className = "",
+  autoGrow = false,
 }: RichTextEditorProps) {
 
 
@@ -310,12 +312,12 @@ export function RichTextEditor({
 
   return (
     <div
-      className={`editor-classes flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-300 bg-white ${className}`}
+      className={`editor-classes flex min-w-0 flex-col w-full overflow-hidden rounded-lg border border-slate-300 bg-white ${autoGrow ? "" : "min-h-0 flex-1"} ${className}`}
     >
       <EditorMenu editor={editor} />
       <EditorContent
         editor={editor}
-        className="prose min-h-0 max-w-none flex-1 overflow-y-auto p-3 text-text-dark"
+        className={`prose max-w-none overflow-y-auto p-3 text-text-dark ${autoGrow ? "max-h-48 flex-none" : "min-h-0 flex-1"}`}
       />
     </div>
   );

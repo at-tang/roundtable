@@ -268,8 +268,8 @@ function MainChannel() {
 
                     {/* Editor */}
 
-                    <section className="mb-3 flex max-h-36 w-full shrink-0 bg-gray-200">
-                        <RichTextEditor value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
+                    <section className="mb-3 flex w-full shrink-0 bg-gray-200">
+                        <RichTextEditor autoGrow value={userMessage.content} onChange={(e) => {setUserMessage((old) => {return {...old, content: e}})}}/>
                         
                     </section>
 
@@ -309,12 +309,12 @@ function MainChannel() {
 
 
                         <p className="mb-6">ABOUT THIS CHANNEL</p>
-                        <div className="flex-1">
+                        <div className="flex-1 editor-classes overflow-y-scroll mb-3">
                             <div dangerouslySetInnerHTML={{__html: channel?.description}}/>
 
                         </div>
                                                 
-                        <div className="flex-1"/>
+
                         <div className="p-3 h-32 bg-accent-medium text-white bg-linear-to-br from-accent-medium from-30% to-accent-dark rounded-lg flex flex-col gap-0">
                             <div className="flex h-18 bg-accent-medium">
                                 <div className="text-6xl"><QuestionAnswerRoundedIcon fontSize="inherit"/></div>

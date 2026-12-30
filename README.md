@@ -10,6 +10,8 @@
 
 <h2>Screenshots</h2>
 <img src='common_assets/roundtable_sample_screenshot_1.jpg'/>
+<br/>
+<img src='common_assets/roundtable_sample_screenshot_2.jpg'/>
 
 <h2>Features</h2>
 

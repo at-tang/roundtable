@@ -47,7 +47,7 @@ public class UserService {
         Optional<User> user = userRepository.findByEmail(auth.getName());
         if (!user.isPresent()) return ResponseEntity.notFound().build();
 
-        if (newUsername == null || newUsername.length() < 8) return ResponseEntity.badRequest().build();
+        if (newUsername == null || newUsername.length() < 3) return ResponseEntity.badRequest().build();
 
         long duplicates = userRepository.countByUsername(newUsername);
         if (duplicates != 0 && !newUsername.equals(user.get().getUsername())) {
